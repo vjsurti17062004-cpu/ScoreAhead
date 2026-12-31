@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Model Performance | ScoreAhead Faculty Portal{% endblock %}
+
+{% block extra_head %}
+<style>
+  .training-page { max-width:1220px; }
+  .training-hero { position:relative; overflow:hidden; display:flex; justify-content:space-between; align-items:center; gap:1.5rem; padding:1.7rem 1.8rem; border:1px solid #19366c; border-radius:21px; color:white; background:linear-gradient(118deg,#101f3f,#18366d 65%,#2454a0); box-shadow:0 15px 36px rgba(20,48,98,.18); }
+  .training-hero::after { content:""; position:absolute; width:300px; height:300px; right:12%; top:-255px; border:1px solid rgba(255,255,255,.12); border-radius:50%; box-shadow:0 0 0 38px rgba(255,255,255,.035),0 0 0 77px rgba(255,255,255,.025); }
+  .training-hero > * { position:relative; z-index:1; }
+  .training-label { display:inline-flex; align-items:center; gap:.4rem; border-radius:999px; padding:.33rem .65rem; color:#e0eaff; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.15); font-size:.68rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; }
+  .training-hero h1 { font-size:clamp(1.55rem,3vw,2.15rem); font-weight:800; letter-spacing:-.05em; margin:.5rem 0 .2rem; }
+  .training-hero p { color:#c5d3ec; max-width:620px; margin:0; font-size:.88rem; }
+  .training-retrain { flex-shrink:0; }
+  .training-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.75rem; margin:1rem 0; }
+  .training-stat { padding:.9rem 1rem; border:1px solid #e4eaf2; border-radius:14px; background:white; box-shadow:0 5px 18px rgba(15,35,70,.035); }
+  .training-stat span { color:#77849a; font-size:.67rem; font-weight:800; letter-spacing:.055em; text-transform:uppercase; }
+  .training-stat strong { display:block; color:#1b345c; font-size:1.25rem; line-height:1.2; margin-top:.35rem; overflow-wrap:anywhere; }
+  .training-stat small { display:block; color:#7a8799; font-size:.68rem; margin-top:.2rem; }
+  .training-panel { border:1px solid #e3e9f2; border-radius:17px; background:white; box-shadow:0 7px 22px rgba(15,35,70,.04); overflow:hidden; }
+  .training-panel-head { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; padding:1.1rem 1.25rem; border-bottom:1px solid #e9edf3; }
+  .training-panel-head h2 { color:#1a2e50; font-size:.98rem; font-weight:800; margin:0 0 .2rem; }
+  .training-panel-head p { color:#77849a; font-size:.76rem; margin:0; }
+  .training-table { font-size:.78rem; }
+  .training-table th { color:#77849a; font-size:.66rem; letter-spacing:.055em; text-transform:uppercase; white-space:nowrap; }
+  .training-table td,.training-table th { padding:.8rem .75rem; }
+  .training-table tbody tr.active-model { background:#f1f7ff; }
+  .training-rank { width:27px; height:27px; display:inline-grid; place-items:center; border-radius:9px; color:#315fbd; background:#edf3ff; font-weight:800; }
+  .training-score-cell { min-width:120px; }
+  .training-score-number { color:#244a91; font-weight:800; }
+  .training-score-track { height:5px; margin-top:.35rem; border-radius:999px; background:#e9eef6; overflow:hidden; }
+  .training-score-track span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#3e73d0,#45a4cb); }
+  .training-empty { padding:2.5rem 1rem; color:#6f7d92; text-align:center; }
+  .training-info { height:100%; padding:1.1rem; border:1px solid #e4eaf2; border-radius:15px; background:#fff; }
+  .training-info h3 { color:#233957; font-size:.88rem; font-weight:800; }
+  .training-info p { color:#6e7c91; font-size:.76rem; line-height:1.6; margin-bottom:0; }
+  .training-info-icon { width:35px; height:35px; display:grid; place-items:center; border-radius:11px; color:#315fbd; background:#edf3ff; margin-bottom:.75rem; }
+  @media(max-width:767.98px) { .training-hero { align-items:flex-start; flex-direction:column; padding:1.2rem; } .training-retrain,.training-retrain .btn { width:100%; } .training-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media(max-width:575.98px) { .training-summary { gap:.5rem; } .training-stat { padding:.75rem; } .training-panel-head { flex-direction:column; } .training-table { min-width:680px; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container training-page py-4">
+  <header class="training-hero">
+    <div>
+      <span class="training-label"><i class="bi bi-cpu"></i> Model operations</span>
+      <h1>Model performance</h1>
+      <p>Compare validation results, review the active prediction model, and retrain when new training data is ready.</p>
+    </div>
+    <form class="training-retrain" method="POST" action="{{ url_for('admin_train_action') }}">
+      <button type="submit" class="btn btn-light"><i class="bi bi-arrow-repeat me-1"></i> Retrain models</button>
+    </form>
+  </header>
+
+  {% if metadata %}
+    <section class="training-summary" aria-label="Current model summary">
+      <div class="training-stat"><span>Active model</span><strong>{{ metadata.best_algorithm }}</strong><small>Selected from evaluated candidates</small></div>
+      <div class="training-stat"><span>Test-set R-squared</span><strong>{{ (metadata.r2_score * 100)|round(1) }}%</strong><small>Higher is generally better</small></div>
+      <div class="training-stat"><span>Mean absolute error</span><strong>{{ metadata.mae }}</strong><small>Average error in target-score units</small></div>
+      <div class="training-stat"><span>Training records</span><strong>{{ metadata.sample_size|default('--') }}</strong><small>Used during model evaluation</small></div>
+    </section>
+
+    <section class="training-panel mb-3">
+      <header class="training-panel-head">
+        <div><h2><i class="bi bi-trophy text-warning me-2"></i>Candidate model comparison</h2><p>Test-set performance and five-fold cross-validation results.</p></div>
+        <span class="badge bg-primary-subtle text-primary">{{ metadata.benchmarks|default([])|length }} evaluated</span>
+      </header>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 training-table">
+          <thead><tr><th>Rank</th><th>Algorithm</th><th>Test R-squared</th><th>5-fold CV R-squared</th><th>MAE</th><th>RMSE</th><th>Selection</th></tr></thead>
+          <tbody>
+            {% for b in metadata.benchmarks|default([]) %}
+              <tr class="{{ 'active-model' if b.algorithm == metadata.best_algorithm else '' }}">
+                <td><span class="training-rank">{{ loop.index }}</span></td>
+                <td class="fw-semibold text-dark">{{ b.algorithm }}</td>
+                <td class="training-score-cell"><span class="training-score-number">{{ (b.r2 * 100)|round(2) }}%</span><div class="training-score-track"><span style="width:{{ [[b.r2 * 100, 0]|max, 100]|min }}%"></span></div></td>
+                <td>{{ (b.cv_r2 * 100)|round(2) if b.cv_r2 is not none else 'Not available' }}{% if b.cv_r2 is not none %}%{% endif %}</td>
+                <td>{{ b.mae }}</td><td>{{ b.rmse }}</td>
+                <td>{% if b.algorithm == metadata.best_algorithm %}<span class="badge bg-success-subtle text-success"><i class="bi bi-check-circle me-1"></i>Active</span>{% else %}<span class="text-muted small">Evaluated</span>{% endif %}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="7" class="training-empty"><i class="bi bi-clipboard-data fs-2 d-block mb-2"></i>No benchmark results are available. Retrain the models to generate a comparison.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% else %}
+    <section class="training-panel mb-3"><div class="training-empty"><i class="bi bi-cpu fs-2 d-block mb-2"></i><strong>No model report is available yet.</strong><p class="small mb-0 mt-1">Retrain the models to create the initial performance report.</p></div></section>
+  {% endif %}
+
+  <div class="row g-3">
+    <div class="col-md-4"><article class="training-info"><span class="training-info-icon"><i class="bi bi-bullseye"></i></span><h3>R-squared</h3><p>Describes how well predictions explain score variation in the evaluation data. It can be negative when predictions perform worse than a simple baseline.</p></article></div>
+    <div class="col-md-4"><article class="training-info"><span class="training-info-icon"><i class="bi bi-rulers"></i></span><h3>MAE and RMSE</h3><p>Both summarize prediction error in target-score units. RMSE gives larger errors more weight than MAE.</p></article></div>
+    <div class="col-md-4"><article class="training-info"><span class="training-info-icon"><i class="bi bi-arrow-repeat"></i></span><h3>Cross-validation</h3><p>Five-fold cross-validation repeats evaluation across data splits to provide a broader view of model consistency.</p></article></div>
+  </div>
+</div>
+{% endblock %}

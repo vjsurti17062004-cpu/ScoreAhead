@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction & Analytics — ScoreAhead{% endblock %}
+
+{% block extra_head %}
+<style>
+  .prediction-page { max-width: 1180px; }
+  .prediction-toolbar { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1.25rem; }
+  .prediction-toolbar h1 { font-size:clamp(1.55rem, 3vw, 2rem); letter-spacing:-.04em; }
+  .prediction-toolbar-actions { display:flex; flex-wrap:wrap; gap:.55rem; }
+  .prediction-hero { padding:clamp(1.25rem, 3vw, 2rem); border:1px solid #dfe7f3; border-radius:20px; background:linear-gradient(120deg,#fff 0%,#f7faff 100%); box-shadow:0 10px 32px rgba(24,49,91,.07); }
+  .prediction-hero-main { display:flex; justify-content:space-between; align-items:center; gap:1.5rem; }
+  .prediction-score { color:#183a85; font-size:clamp(3.1rem, 8vw, 5rem); line-height:1; letter-spacing:-.07em; font-weight:800; }
+  .prediction-unit { color:#58709a; font-size:1.15rem; font-weight:700; letter-spacing:0; }
+  .prediction-meta-grid { display:grid; grid-template-columns:repeat(3,minmax(130px,1fr)); gap:.7rem; width:min(56%, 590px); }
+  .prediction-meta { padding:.85rem 1rem; border:1px solid #e4eaf3; background:rgba(255,255,255,.85); border-radius:13px; }
+  .prediction-meta small { display:block; color:#64748b; margin-bottom:.2rem; }
+  .prediction-meta strong { color:#152a4d; }
+  .prediction-context { border-top:1px solid #e6ebf3; margin-top:1.3rem; padding-top:1rem; display:flex; flex-wrap:wrap; gap:.55rem; }
+  .prediction-page .card-modern { border-radius:16px; }
+  .prediction-page .factor-pill-positive, .prediction-page .factor-pill-attention { border-radius:12px; }
+  .prediction-insights { padding:0; overflow:hidden; border:1px solid #e2e8f1; border-radius:20px; background:#fff; box-shadow:0 10px 30px rgba(15,35,70,.045); }
+  .insight-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.35rem 1.5rem; border-bottom:1px solid #e9edf4; background:linear-gradient(115deg,#f8faff,#fff); }
+  .insight-eyebrow { color:#3864b3; font-size:.7rem; font-weight:800; letter-spacing:.1em; }
+  .insight-heading h2 { color:#152a4d; font-size:1.25rem; font-weight:800; letter-spacing:-.035em; margin:.15rem 0; }
+  .insight-summary { display:flex; gap:.55rem; flex-wrap:wrap; }
+  .insight-count { min-width:88px; border:1px solid #e5eaf2; border-radius:12px; padding:.45rem .65rem; background:white; text-align:center; }
+  .insight-count strong { display:block; color:#1e3a8a; font-size:1.05rem; line-height:1.1; }
+  .insight-count small { color:#728096; font-size:.67rem; }
+  .insight-body { padding:1.35rem 1.5rem 1.5rem; }
+  .insight-group-title { display:flex; align-items:center; gap:.55rem; color:#243755; font-size:.88rem; font-weight:800; margin:0 0 .75rem; }
+  .insight-group-title .bi { width:28px; height:28px; display:grid; place-items:center; border-radius:9px; background:#eaf8ef; color:#18804c; }
+  .insight-card { height:100%; padding:1.05rem; border:1px solid #e7ebf2; border-radius:14px; background:#fff; transition:transform .18s ease, box-shadow .18s ease; }
+  .insight-card:hover { transform:translateY(-2px); box-shadow:0 8px 22px rgba(25,48,83,.07); }
+  .insight-card.positive { border-left:3px solid #28a66a; background:linear-gradient(115deg,#fbfefc,#fff 55%); }
+  .insight-card.attention { border-left:3px solid #e6a03b; background:linear-gradient(115deg,#fffdf8,#fff 55%); }
+  .insight-card-title { color:#1b2f50; font-size:.9rem; font-weight:750; line-height:1.4; }
+  .insight-card p { color:#68778d; font-size:.84rem; line-height:1.7; margin:.7rem 0 0; }
+  .insight-card .d-flex.justify-content-between { align-items:flex-start !important; flex-direction:column; gap:.65rem !important; }
+  .insight-category { color:#16804c; background:#eaf8ef; border:1px solid #d9f0e2; border-radius:999px; padding:.25rem .6rem; font-size:.68rem; font-weight:700; }
+  .insight-impact { color:#91601a; background:#fff4df; border:1px solid #f6e6c2; border-radius:999px; padding:.25rem .6rem; font-size:.68rem; font-weight:700; }
+  .insight-focus { display:flex; align-items:center; gap:.75rem; margin-top:1.15rem; padding:.95rem 1.1rem; border:1px solid #d5eee0; border-radius:13px; color:#32654a; background:linear-gradient(110deg,#f0faf3,#fbfefc); font-size:.83rem; }
+  .insight-body > section { margin-bottom:1.6rem !important; }
+  .insight-body > section:last-child { margin-bottom:0 !important; }
+  .insight-body .row.g-3 { --bs-gutter-x:1rem; --bs-gutter-y:1rem; }
+  .insight-body .row.g-3 > div { display:flex; }
+  .insight-body .insight-card { width:100%; min-height:142px; padding:1.2rem 1.25rem; }
+  .recommendation-card { height:100%; padding:1.1rem; border:1px solid #e5eaf2; border-radius:14px; background:#fbfcfe; }
+  .recommendation-card h6 { color:#1b2f50; font-weight:750; }
+  .prediction-panel { overflow:hidden; margin-bottom:1.5rem; padding:0; border:1px solid #e2e8f1; border-radius:20px; background:#fff; box-shadow:0 10px 30px rgba(15,35,70,.045); }
+  .prediction-panel-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.25rem 1.5rem; border-bottom:1px solid #e9edf4; background:linear-gradient(115deg,#f8faff,#fff); }
+  .prediction-panel-heading h2 { margin:.18rem 0 .15rem; color:#152a4d; font-size:1.15rem; font-weight:800; letter-spacing:-.03em; }
+  .prediction-panel-heading p { margin:0; }
+  .prediction-panel-body { padding:1.35rem 1.5rem 1.5rem; }
+  .prediction-panel-body > .row { --bs-gutter-x:1rem; --bs-gutter-y:1rem; }
+  .prediction-panel .recommendation-card { padding:1.15rem; border-color:#e6ebf3; border-radius:14px; background:linear-gradient(150deg,#fff,#fbfcff); transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease; }
+  .prediction-panel .recommendation-card:hover { transform:translateY(-2px); border-color:#d4e0f2; box-shadow:0 8px 22px rgba(25,48,83,.06); }
+  .prediction-print-cta { margin-top:.25rem; padding:1.5rem; border:1px solid #e2e8f1; border-radius:18px; background:linear-gradient(115deg,#f8faff,#fff); }
+  .prediction-print-cta .btn { border-radius:12px; }
+  .prediction-panel .bg-light { background:#f8faff !important; }
+  @media(max-width:575.98px) { .prediction-panel-heading { align-items:flex-start; flex-direction:column; padding:1.1rem; } .prediction-panel-body { padding:1.1rem; } }
+  @media(max-width:575.98px) { .insight-heading { align-items:flex-start; flex-direction:column; padding:1.1rem; } .insight-body { padding:1.1rem; } .insight-summary { width:100%; } .insight-count { flex:1; } }
+  @media(max-width:767.98px) {
+    .prediction-toolbar { align-items:flex-start; flex-direction:column; }
+    .prediction-toolbar-actions { width:100%; }
+    .prediction-hero-main { align-items:flex-start; flex-direction:column; }
+    .prediction-meta-grid { width:100%; grid-template-columns:1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container prediction-page py-4">
+  <!-- Top Action Bar -->
+  <div class="prediction-toolbar no-print">
+    <div>
+      <span class="badge bg-primary-subtle text-primary fw-bold mb-1">YOUR RESULTS</span>
+      <h1 class="fw-bold mb-1">Academic outlook</h1>
+      <p class="text-muted small mb-0">{{ record.course_name if record else 'Academic record' }} | {{ prediction.created_at.strftime('%d %B %Y') }}</p>
+    </div>
+    <div class="prediction-toolbar-actions">
+      <a href="{{ url_for('academic_report_pdf', pred_id=prediction.id) }}" class="btn btn-primary-gradient"><i class="bi bi-download me-1"></i> Download report</a>
+      <a href="{{ url_for('academic_report', pred_id=prediction.id) }}" class="btn btn-light border"><i class="bi bi-printer me-1"></i> Print view</a>
+      <a href="{{ url_for('entry') }}" class="btn btn-light border"><i class="bi bi-pencil-square me-1"></i> Update marks</a>
+    </div>
+  </div>
+
+  <!-- Prediction summary -->
+  <div class="prediction-hero mb-4">
+    <div class="prediction-hero-main">
+      <div>
+        <span class="badge bg-primary-subtle text-primary mb-2">NEXT: {{ prediction.target_term_name }}</span>
+        <div class="prediction-score">{{ prediction.predicted_score }} <span class="prediction-unit">{{ prediction.score_unit }}</span></div>
+        <div class="text-muted mt-2">Predicted semester result</div>
+      </div>
+      <div class="prediction-meta-grid">
+        <div class="prediction-meta"><small>Likely range</small><strong>{{ prediction.confidence_lower }}-{{ prediction.confidence_upper }} {{ prediction.score_unit }}</strong></div>
+        <div class="prediction-meta"><small>Academic standing</small><strong>{{ prediction.risk_level }}</strong></div>
+        <div class="prediction-meta"><small>Recent trend</small><strong>{{ prediction.trend_label }}</strong></div>
+      </div>
+    </div>
+    {% if record %}
+      <div class="prediction-context">
+        <span class="badge bg-white text-dark border"><i class="bi bi-award text-warning me-1"></i> Cumulative {{ 'CPI / CGPA' if prediction.score_unit == 'SPI' else 'average' }}: {{ record.calculate_cpi_or_mean() }} {{ prediction.score_unit }}</span>
+        <span class="badge bg-white text-dark border"><i class="bi bi-cpu text-primary me-1"></i> {{ model_name }}</span>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Visual Analytics Charts Row -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7">
+      <div class="card-modern h-100 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-graph-up text-primary me-2"></i> <span data-i18n="progress_chart_title">Semester Progress & Next Term Estimate</span></h5>
+          <span class="badge bg-light text-dark border">Term Comparison</span>
+        </div>
+        <div style="height: 290px;">
+          <canvas id="trajectoryChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card-modern h-100 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-person-check text-primary me-2"></i> <span data-i18n="habits_chart_title">Study Habits & Preparation Profile</span></h5>
+          <span class="badge bg-light text-dark border">Student Habits Radar</span>
+        </div>
+        <div style="height: 290px;">
+          <canvas id="readinessChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Academic Factors Breakdown -->
+  <section class="prediction-insights mb-4">
+    <header class="insight-heading">
+      <div>
+        <span class="insight-eyebrow">YOUR PERFORMANCE PROFILE</span>
+        <h2>What is shaping your outlook?</h2>
+        <p class="text-muted small mb-0">A quick guide to the signals behind your estimate.</p>
+      </div>
+      <div class="insight-summary">
+        <div class="insight-count"><strong>{{ positive_factors|length }}</strong><small>strengths</small></div>
+        <div class="insight-count"><strong>{{ attention_factors|length }}</strong><small>focus areas</small></div>
+      </div>
+    </header>
+    <div class="insight-body">
+
+    {% if positive_factors %}
+      <section class="mb-4">
+        <h3 class="insight-group-title"><i class="bi bi-check-lg"></i><span>Strengths to keep building</span></h3>
+        <div class="row g-3">
+          {% for factor in positive_factors %}
+            <div class="col-md-6 col-xl-6"><article class="insight-card positive">
+              <div class="d-flex justify-content-between align-items-start gap-2"><strong class="insight-card-title">{{ factor.title }}</strong><span class="insight-category">{{ factor.category }}</span></div>
+              <p>{{ factor.detail }}</p>
+            </article></div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    {% if attention_factors %}
+      <section>
+        <h3 class="insight-group-title"><i class="bi bi-bullseye" style="background:#fff4df;color:#a86b16"></i><span>Areas to focus on next</span></h3>
+        <div class="row g-3">
+          {% for factor in attention_factors %}
+            <div class="col-md-6 col-xl-6"><article class="insight-card attention">
+              <div class="d-flex justify-content-between align-items-start gap-2"><strong class="insight-card-title">{{ factor.title }}</strong><span class="insight-impact">{{ factor.impact }}</span></div>
+              <p>{{ factor.detail }}</p>
+            </article></div>
+          {% endfor %}
+        </div>
+      </section>
+    {% else %}
+      <div class="insight-focus"><i class="bi bi-check-circle-fill text-success fs-5"></i><span><strong>You're on a steady track.</strong> No urgent focus areas were flagged. Keep your current habits consistent.</span></div>
+    {% endif %}
+    </div>
+  </section>
+
+  <!-- Special Circumstances & Qualitative Analysis -->
+  {% set student_tags = record.get_circumstance_tags() if record else [] %}
+  {% if (student_tags and student_tags|length > 0) or (record and record.semester_comments) %}
+    <section class="prediction-panel">
+      <header class="prediction-panel-heading">
+        <div>
+          <span class="badge bg-primary-subtle text-primary fw-bold mb-1">Qualitative Evaluation</span>
+          <h2><i class="bi bi-chat-square-quote text-primary me-2"></i>Special Notes &amp; Life Events Analysis</h2>
+          <p class="text-muted small mb-0">How your reported activities, routines, and life circumstances were evaluated</p>
+        </div>
+        {% if prediction.circumstance_impact_score and prediction.circumstance_impact_score != 0 %}
+          <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1.5 fs-6">
+            Adjustment: +{{ prediction.circumstance_impact_score|round(2) }} {{ prediction.score_unit }}
+          </span>
+        {% endif %}
+      </header>
+
+      <div class="prediction-panel-body">
+      <div class="row g-3">
+        {% if student_tags and student_tags|length > 0 %}
+          <div class="col-md-6">
+            <span class="text-muted small fw-semibold d-block mb-2"><i class="bi bi-tags text-secondary me-1"></i> Recorded Events &amp; Routine Tags:</span>
+            <div class="d-flex flex-wrap gap-2">
+              {% for tag in student_tags %}
+                <span class="badge bg-light text-dark border px-3 py-1.5">
+                  <i class="bi bi-check2-circle text-primary me-1"></i> {{ tag }}
+                </span>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        {% if record and record.semester_comments %}
+          <div class="col-md-6">
+            <span class="text-muted small fw-semibold d-block mb-1"><i class="bi bi-pencil-square text-primary me-1"></i> Student's Personal Note:</span>
+            <p class="small text-dark bg-light p-2.5 rounded border mb-0 fst-italic">
+              "{{ record.semester_comments }}"
+            </p>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if prediction.circumstance_summary %}
+        <div class="mt-3 pt-2 border-top small text-muted">
+          <i class="bi bi-info-circle text-primary me-1"></i> <strong>Model Context Note:</strong> {{ prediction.circumstance_summary }}
+        </div>
+      {% endif %}
+      </div>
+    </section>
+  {% endif %}
+
+  <!-- Personalized Recommendations & Action Plan -->
+  {% if recommendations and recommendations|length > 0 %}
+    <section class="prediction-panel">
+      <header class="prediction-panel-heading">
+        <div><span class="insight-eyebrow">YOUR NEXT STEPS</span><h2><i class="bi bi-lightbulb text-warning me-2"></i><span data-i18n="tips_title">Personalized Study & Grade Improvement Tips</span></h2><p class="text-muted small">Practical actions based on your academic outlook.</p></div>
+      </header>
+      <div class="prediction-panel-body">
+      <div class="row g-3">
+        {% for rec in recommendations %}
+          <div class="col-md-6">
+            <div class="recommendation-card">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <strong class="text-dark small">{{ rec.title }}</strong>
+                <span class="badge {% if rec.priority == 'High' %}bg-danger-subtle text-danger{% else %}bg-primary-subtle text-primary{% endif %} small">{{ rec.priority }} Priority</span>
+              </div>
+              <p class="text-muted small mb-1">{{ rec.action or rec.description }}</p>
+              {% if rec.timeframe or rec.kpi %}
+                <div class="small text-muted pt-1 border-top" style="font-size: 0.75rem;">
+                  {% if rec.timeframe %}<span><i class="bi bi-clock me-1 text-primary"></i>{{ rec.timeframe }}</span>{% endif %}
+                  {% if rec.kpi %} • <span><i class="bi bi-bullseye me-1 text-success"></i>{{ rec.kpi }}</span>{% endif %}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      </div>
+    </section>
+  {% endif %}
+
+  <!-- Direct Print CTA -->
+  <div class="prediction-print-cta text-center pt-3 pb-3 no-print">
+    <a href="{{ url_for('academic_report', pred_id=prediction.id) }}" class="btn btn-primary-gradient btn-lg px-5 shadow-sm">
+      <i class="bi bi-printer-fill me-2"></i> <span data-i18n="btn_print">Print Official Academic Report</span>
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    // Render Trajectory
+    window.ScoreAheadCharts.renderTrajectoryChart(
+      "trajectoryChart",
+      {{ record.term1_score }},
+      {{ record.term2_score }},
+      {{ prediction.predicted_score }},
+      "{{ prediction.score_unit }}",
+      "{{ record.term1_name }}",
+      "{{ record.term2_name }}",
+      "{{ prediction.target_term_name }}"
+    );
+
+    // Render Readiness Radar
+    window.ScoreAheadCharts.renderRadarReadinessChart(
+      "readinessChart",
+      {
+        study: {{ record.study_hours }},
+        attendance: {{ ((record.term1_attendance + record.term2_attendance) / 2.0)|round(1) }},
+        assignments: {{ record.assignment_completion }},
+        exam_prep: {{ record.exam_preparation }},
+        time_mgmt: {{ record.time_management }}
+      }
+    );
+  });
+</script>
+{% endblock %}

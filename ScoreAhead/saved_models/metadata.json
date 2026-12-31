@@ -1,0 +1,107 @@
+{
+  "best_algorithm": "Ridge Regularized Regression",
+  "mae": 0.0551,
+  "rmse": 0.0703,
+  "r2_score": 0.9964,
+  "cv_r2": 0.9968,
+  "sample_size": 1000,
+  "feature_importances": [
+    {
+      "feature": "term2_score_norm",
+      "importance": 0.9449,
+      "percentage": 94.5
+    },
+    {
+      "feature": "subject_avg_norm",
+      "importance": 0.0333,
+      "percentage": 3.3
+    },
+    {
+      "feature": "subject_consistency",
+      "importance": 0.0069,
+      "percentage": 0.7
+    },
+    {
+      "feature": "backlogs_total",
+      "importance": 0.0056,
+      "percentage": 0.6
+    },
+    {
+      "feature": "term1_score_norm",
+      "importance": 0.0048,
+      "percentage": 0.5
+    },
+    {
+      "feature": "attendance_avg",
+      "importance": 0.0016,
+      "percentage": 0.2
+    },
+    {
+      "feature": "academic_trend",
+      "importance": 0.0011,
+      "percentage": 0.1
+    },
+    {
+      "feature": "study_hours",
+      "importance": 0.0005,
+      "percentage": 0.0
+    },
+    {
+      "feature": "exam_prep",
+      "importance": 0.0005,
+      "percentage": 0.1
+    },
+    {
+      "feature": "time_mgmt",
+      "importance": 0.0005,
+      "percentage": 0.0
+    },
+    {
+      "feature": "resource_usage",
+      "importance": 0.0003,
+      "percentage": 0.0
+    },
+    {
+      "feature": "assignment_rate",
+      "importance": 0.0002,
+      "percentage": 0.0
+    }
+  ],
+  "benchmarks": [
+    {
+      "algorithm": "Ridge Regularized Regression",
+      "mae": 0.0551,
+      "rmse": 0.0703,
+      "r2": 0.9964,
+      "cv_r2": 0.9968
+    },
+    {
+      "algorithm": "Precision Hybrid Ensemble (GB + Ridge + ET)",
+      "mae": 0.0652,
+      "rmse": 0.0827,
+      "r2": 0.9951,
+      "cv_r2": 0.995
+    },
+    {
+      "algorithm": "ExtraTrees Regressor",
+      "mae": 0.0727,
+      "rmse": 0.0891,
+      "r2": 0.9943,
+      "cv_r2": 0.9932
+    },
+    {
+      "algorithm": "Precision Gradient Boosting",
+      "mae": 0.0837,
+      "rmse": 0.1176,
+      "r2": 0.9901,
+      "cv_r2": 0.9904
+    },
+    {
+      "algorithm": "Random Forest Regressor",
+      "mae": 0.0935,
+      "rmse": 0.1259,
+      "r2": 0.9886,
+      "cv_r2": 0.99
+    }
+  ]
+}

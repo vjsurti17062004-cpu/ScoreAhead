@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Academic Factors | ScoreAhead Faculty Portal{% endblock %}
+
+{% block extra_head %}
+<style>
+  .factor-page { max-width:1200px; }
+  .factor-hero { display:flex; justify-content:space-between; align-items:center; gap:1.5rem; padding:1.7rem 1.8rem; margin-bottom:1.2rem; border:1px solid #1a3971; border-radius:21px; color:#fff; background:linear-gradient(115deg,#101f3f,#193970 65%,#2457a5); box-shadow:0 15px 36px rgba(20,48,98,.18); }
+  .factor-hero h1 { font-size:clamp(1.6rem,3vw,2.2rem); font-weight:800; letter-spacing:-.05em; margin:.45rem 0 .25rem; }
+  .factor-hero p { max-width:650px; color:#c7d5ee; margin:0; font-size:.9rem; }
+  .factor-hero-label { display:inline-flex; align-items:center; gap:.4rem; padding:.33rem .65rem; border:1px solid rgba(255,255,255,.16); border-radius:999px; color:#e1ebff; background:rgba(255,255,255,.1); font-size:.68rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; }
+  .factor-hero-action { flex-shrink:0; }
+  .factor-stat { height:100%; padding:.9rem 1rem; border:1px solid rgba(255,255,255,.16); border-radius:13px; background:rgba(255,255,255,.08); }
+  .factor-stat span { display:block; color:#c7d5ee; font-size:.67rem; }
+  .factor-stat strong { display:block; color:#fff; font-size:1.02rem; }
+  .factor-panel { padding:1.3rem; border:1px solid #e3e9f2; border-radius:18px; background:#fff; box-shadow:0 7px 24px rgba(15,35,70,.045); }
+  .factor-panel-title { color:#1a2e50; font-size:1rem; font-weight:800; }
+  .factor-layout { display:grid; grid-template-columns:minmax(0,1fr) 285px; gap:1rem; align-items:start; }
+  .factor-ranking { border:1px solid #e7ecf3; border-radius:14px; overflow:hidden; }
+  .factor-ranking-head { display:flex; justify-content:space-between; padding:.75rem 1rem; color:#728096; background:#f7f9fc; border-bottom:1px solid #e7ecf3; font-size:.67rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; }
+  .factor-row { display:grid; grid-template-columns:32px minmax(150px,1fr) minmax(130px,1.3fr) 58px; align-items:center; gap:.8rem; padding:.75rem 1rem; border-bottom:1px solid #edf0f5; }
+  .factor-row:last-child { border-bottom:0; }
+  .factor-rank { width:27px; height:27px; display:grid; place-items:center; border-radius:9px; color:#315fbd; background:#edf3ff; font-size:.72rem; font-weight:800; }
+  .factor-name { color:#263a59; font-size:.8rem; font-weight:750; }
+  .factor-bar { height:8px; border-radius:999px; overflow:hidden; background:#edf1f7; }
+  .factor-bar span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#386bd0,#49a3cf); }
+  .factor-value { color:#1e3e78; font-size:.82rem; font-weight:800; text-align:right; }
+  .factor-reading { padding:1rem; border:1px solid #dfe8f7; border-radius:14px; background:linear-gradient(145deg,#f1f6ff,#fafcff); }
+  .factor-reading h3 { color:#1d3764; font-size:.88rem; font-weight:800; }
+  .factor-reading p,.factor-reading li { color:#61728b; font-size:.76rem; line-height:1.6; }
+  .factor-reading ul { padding-left:1.1rem; margin-bottom:0; }
+  .factor-disclaimer { margin-top:.8rem; padding:.75rem; border:1px solid #e8edf4; border-radius:11px; color:#65758d; background:#fbfcfe; font-size:.73rem; line-height:1.55; }
+  .factor-glossary { margin-top:1rem; border:1px solid #e4eaf2; border-radius:14px; background:#fff; }
+  .factor-glossary summary { cursor:pointer; padding:.9rem 1rem; color:#2b4265; font-size:.82rem; font-weight:750; }
+  .factor-glossary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; padding:0 1rem 1rem; }
+  .factor-glossary-item { padding:.75rem; border-radius:11px; background:#f7f9fc; }
+  .factor-glossary-item strong { display:block; color:#2a3f60; font-size:.74rem; }
+  .factor-glossary-item span { display:block; margin-top:.2rem; color:#718096; font-size:.7rem; line-height:1.5; }
+  .factor-empty { padding:2.5rem 1rem; border:1px dashed #d5deeb; border-radius:14px; text-align:center; color:#6b7890; }
+  @media(max-width:991.98px) { .factor-layout { grid-template-columns:1fr; } .factor-reading { order:-1; } }
+  @media(max-width:767.98px) { .factor-hero { align-items:flex-start; flex-direction:column; padding:1.2rem; } .factor-hero-action { width:100%; } .factor-hero-action .btn { width:100%; } .factor-glossary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media(max-width:575.98px) { .factor-panel { padding:.85rem; } .factor-row { grid-template-columns:28px minmax(0,1fr) 52px; gap:.55rem; padding:.7rem; } .factor-rank { grid-column:1; grid-row:1; } .factor-name { grid-column:2; grid-row:1; } .factor-value { grid-column:3; grid-row:1; } .factor-row .factor-bar { grid-column:2 / 4; grid-row:2; width:100%; } .factor-glossary-grid { grid-template-columns:1fr; } .factor-ranking-head { display:none; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container factor-page py-4">
+  <header class="factor-hero">
+    <div>
+      <span class="factor-hero-label"><i class="bi bi-cpu"></i> Model interpretability</span>
+      <h1>Academic factors</h1>
+      <p>Explore which student data signals the Random Forest model uses most when estimating academic outcomes.</p>
+    </div>
+    <div class="factor-hero-action"><a href="{{ url_for('admin_training') }}" class="btn btn-light"><i class="bi bi-activity me-1"></i> Model performance</a></div>
+  </header>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="factor-stat" style="background:#1a376d"><span>ACTIVE PREDICTION MODEL</span><strong>{{ metadata.best_algorithm if metadata else 'Not available' }}</strong></div></div>
+    <div class="col-md-4"><div class="factor-stat" style="background:#1a376d"><span>MODEL R-SQUARED</span><strong>{{ (metadata.r2_score * 100)|round(1) if metadata else '--' }}{% if metadata %}%{% endif %}</strong></div></div>
+    <div class="col-md-4"><div class="factor-stat" style="background:#1a376d"><span>TRAINING RECORDS</span><strong>{{ metadata.sample_size if metadata else '--' }}</strong></div></div>
+  </div>
+
+  <section class="factor-panel">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+      <div><h2 class="factor-panel-title mb-1"><i class="bi bi-bar-chart-steps text-primary me-2"></i>Feature importance ranking</h2><p class="small text-muted mb-0">Relative contribution of each input in the Random Forest model.</p></div>
+      {% if metadata %}<span class="badge bg-primary-subtle text-primary">{{ metadata.feature_importances|length }} model inputs</span>{% endif %}
+    </div>
+
+    {% if metadata and metadata.feature_importances %}
+      <div class="factor-layout">
+        <div>
+          <div class="factor-ranking">
+            <div class="factor-ranking-head"><span>Rank and input</span><span>Relative importance</span><span>Weight</span></div>
+            {% for feat in metadata.feature_importances %}
+              {% set label = feat.feature|replace('_', ' ')|title %}
+              {% if feat.feature == 'term1_score_norm' %}{% set label = 'Previous semester score' %}
+              {% elif feat.feature == 'term2_score_norm' %}{% set label = 'Current semester score' %}
+              {% elif feat.feature == 'academic_trend' %}{% set label = 'Recent score trend' %}
+              {% elif feat.feature == 'attendance_avg' %}{% set label = 'Average attendance' %}
+              {% elif feat.feature == 'backlogs_total' %}{% set label = 'Total backlogs' %}
+              {% elif feat.feature == 'subject_avg_norm' %}{% set label = 'Subject grade average' %}
+              {% elif feat.feature == 'study_hours' %}{% set label = 'Self-study time' %}
+              {% elif feat.feature == 'assignment_rate' %}{% set label = 'Assignment completion' %}
+              {% elif feat.feature == 'exam_prep' %}{% set label = 'Exam preparation' %}
+              {% elif feat.feature == 'time_mgmt' %}{% set label = 'Time management' %}
+              {% elif feat.feature == 'resource_usage' %}{% set label = 'Study resources' %}
+              {% elif feat.feature == 'subject_consistency' %}{% set label = 'Subject score consistency' %}{% endif %}
+              <div class="factor-row">
+                <span class="factor-rank">{{ loop.index }}</span>
+                <span class="factor-name">{{ label }}</span>
+                <div class="factor-bar" role="img" aria-label="{{ feat.percentage }} percent relative importance"><span style="width:{{ feat.percentage }}%"></span></div>
+                <span class="factor-value">{{ feat.percentage }}%</span>
+              </div>
+            {% endfor %}
+          </div>
+          <details class="factor-glossary">
+            <summary>What do these inputs mean?</summary>
+            <div class="factor-glossary-grid">
+              <div class="factor-glossary-item"><strong>Semester scores</strong><span>Earlier and latest semester results, normalized to a common scale.</span></div>
+              <div class="factor-glossary-item"><strong>Academic trend</strong><span>Change between the two entered semester scores.</span></div>
+              <div class="factor-glossary-item"><strong>Attendance and backlogs</strong><span>Average attendance and the total number of uncleared subjects.</span></div>
+              <div class="factor-glossary-item"><strong>Subject results</strong><span>Average subject grade and how consistent results are across subjects.</span></div>
+              <div class="factor-glossary-item"><strong>Study habits</strong><span>Reported self-study time, assignment completion, exam preparation, and time management.</span></div>
+              <div class="factor-glossary-item"><strong>Study resources</strong><span>Reported use of books, notes, digital tools, and other learning resources.</span></div>
+            </div>
+          </details>
+        </div>
+
+        <aside class="factor-reading">
+          <h3><i class="bi bi-info-circle text-primary me-1"></i> How to read this</h3>
+          <p class="mb-2">A larger percentage means the Random Forest relied more on that input across its decision trees.</p>
+          <ul><li>Weights are relative to the other inputs.</li><li>They do not show whether a factor raises or lowers a score.</li><li>They do not prove cause and effect.</li></ul>
+          <div class="factor-disclaimer"><strong>Model note</strong><br>These importance weights describe the Random Forest reference model. The active prediction model shown above may use a different algorithm.</div>
+        </aside>
+      </div>
+    {% else %}
+      <div class="factor-empty"><i class="bi bi-bar-chart-line fs-2 d-block mb-2"></i><strong>Importance data is not available yet.</strong><p class="small mb-0 mt-1">Train the models to generate a feature ranking.</p><a href="{{ url_for('admin_training') }}" class="btn btn-sm btn-primary-gradient mt-3">Go to model performance</a></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard — ScoreAhead{% endblock %}
+
+{% block extra_head %}
+<style>
+  .student-home { max-width: 1220px; }
+  .dashboard-welcome { position:relative; overflow:hidden; padding:clamp(1.5rem,3.6vw,2.65rem); border:1px solid #1b3d76; border-radius:23px; color:#fff; background:radial-gradient(ellipse at 85% 0%,rgba(76,145,238,.28),transparent 35%),linear-gradient(122deg,#0d2043,#153b75); box-shadow:0 18px 44px rgba(20,49,107,.17); }
+  .dashboard-welcome::after { content:""; position:absolute; right:-100px; bottom:-210px; width:330px; height:330px; border:1px solid rgba(186,212,255,.16); border-radius:50%; box-shadow:0 0 0 35px rgba(186,212,255,.035),0 0 0 70px rgba(186,212,255,.025); pointer-events:none; }
+  .dashboard-welcome > .row { position:relative; z-index:1; }
+  .dashboard-welcome h1 { color:#fff; font-size:clamp(1.75rem,3vw,2.45rem); letter-spacing:-.05em; }
+  .dashboard-welcome .text-muted { color:#c2d1e9!important; }
+  .dashboard-label { display:inline-block; color:#315fce; background:#eaf1ff; border-radius:999px; padding:.38rem .72rem; font-size:.68rem; font-weight:800; letter-spacing:.09em; }
+  .dashboard-welcome .dashboard-label { color:#d1e4ff; background:rgba(147,190,255,.14); border:1px solid rgba(190,216,255,.2); }
+  .dashboard-welcome .badge { padding:.46rem .68rem; border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.1)!important; color:#e8f1ff!important; }
+  .dashboard-welcome .btn { box-shadow:0 9px 24px rgba(1,14,39,.24); }
+  .dashboard-card { border:1px solid #e5eaf2; border-radius:19px; background:linear-gradient(155deg,#fff 0%,#fff 75%,#fbfcff 100%); box-shadow:0 8px 25px rgba(15,23,42,.045); height:100%; padding:1.35rem; transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease; }
+  .dashboard-card:hover { transform:translateY(-3px); border-color:#d5e0f0; box-shadow:0 14px 32px rgba(31,61,111,.085); }
+  .dashboard-card-heading { display:flex; align-items:center; gap:.65rem; font-size:.91rem; font-weight:750; color:#253858; }
+  .dashboard-icon { width:40px; height:40px; display:grid; place-items:center; border-radius:13px; background:linear-gradient(145deg,#edf3ff,#e4edff); color:#315fce; font-size:1.1rem; }
+  .dashboard-score { font-size:2.65rem; font-weight:800; letter-spacing:-.065em; color:#183a85; line-height:1.1; }
+  .dashboard-score-row { display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; padding:.72rem 0; border-bottom:1px solid #edf0f5; }
+  .dashboard-score-row:last-child { border-bottom:0; }
+  .dashboard-metric { border:1px solid #edf0f5; border-radius:13px; background:#f8faff; padding:.75rem .85rem; }
+  .dashboard-action { display:flex; align-items:center; gap:.7rem; text-decoration:none; padding:.82rem .85rem; border:1px solid #e8edf4; border-radius:12px; color:#253858; background:#fff; transition:background .15s ease,border-color .15s ease,transform .15s ease; }
+  .dashboard-action:hover { transform:translateX(2px); background:#f5f8ff; border-color:#c9d8f5; color:#1e40af; }
+  .dashboard-advice { position:relative; background:linear-gradient(110deg,#eef5ff,#fff); border:1px solid #dfe8f8; border-radius:18px; padding:1.35rem 1.5rem; box-shadow:0 7px 22px rgba(15,23,42,.035); }
+  @media(max-width:767.98px) { .dashboard-welcome { border-radius:18px; } .dashboard-welcome .btn { width:100%; } .dashboard-card:hover { transform:none; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container student-home py-4">
+  <section class="dashboard-welcome mb-4">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="dashboard-label d-inline-block mb-2">STUDENT DASHBOARD</span>
+        <h1 class="fw-bold mb-1">Welcome, {{ user.full_name }}</h1>
+        <p class="text-muted mb-3">Your academic progress and next steps, all in one place.</p>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          {% if (record and record.university == 'gu') or user.university == 'gu' %}
+            <span class="badge bg-success-subtle text-success"><i class="bi bi-building me-1"></i> Gujarat University</span>
+          {% elif (record and record.university == 'other') or user.university == 'other' %}
+            <span class="badge bg-secondary-subtle text-secondary"><i class="bi bi-building me-1"></i> Other University</span>
+          {% else %}
+            <span class="badge bg-primary-subtle text-primary"><i class="bi bi-building me-1"></i> Gujarat Technological University</span>
+          {% endif %}
+          <span class="small text-muted">{{ record.course_name if record else (user.education_level|replace('_', ' ')|title) }}{% if record and record.stream_name %} &middot; {{ record.stream_name }}{% endif %}</span>
+          <span class="small text-muted">Enrollment: <strong>{{ user.enrollment_no }}</strong></span>
+        </div>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a href="{{ url_for('entry') }}" class="btn btn-primary-gradient btn-lg px-4">
+          <i class="bi bi-pencil-square me-1"></i> {{ 'Update marks' if record and record.is_completed else 'Enter semester marks' }}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="row g-3 g-lg-4 mb-4">
+    <div class="col-lg-4">
+      <section class="dashboard-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="dashboard-card-heading"><span class="dashboard-icon"><i class="bi bi-journal-check"></i></span> Academic record</div>
+          <span class="badge {{ 'bg-success-subtle text-success' if record and record.is_completed else 'bg-warning-subtle text-warning-emphasis' }}">{{ 'Complete' if record and record.is_completed else 'Needs entry' }}</span>
+        </div>
+        {% if record and record.is_completed %}
+          {% set score_label = '%' if record.scoring_system == 'percentage' else ('SGPA' if record.university == 'gu' else 'SPI') %}
+          <div class="dashboard-score-row"><span class="text-muted small">{{ record.term1_name }}</span><strong>{{ record.term1_score }} {{ score_label }}</strong></div>
+          <div class="dashboard-score-row"><span class="text-muted small">{{ record.term2_name }}</span><strong>{{ record.term2_score }} {{ score_label }}</strong></div>
+          <div class="row g-2 mt-2">
+            <div class="col-6"><div class="dashboard-metric"><small class="text-muted d-block">Attendance</small><strong>{{ ((record.term1_attendance + record.term2_attendance) / 2)|round(1) }}%</strong></div></div>
+            <div class="col-6"><div class="dashboard-metric"><small class="text-muted d-block">Backlogs</small><strong>{{ record.term1_backlogs + record.term2_backlogs }}</strong></div></div>
+          </div>
+        {% else %}
+          <p class="text-muted small mb-3">Add your semester marks and attendance to build your academic record.</p>
+          <a href="{{ url_for('entry') }}" class="btn btn-outline-primary w-100"><i class="bi bi-plus-lg me-1"></i> Add academic record</a>
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="col-lg-4">
+      <section class="dashboard-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="dashboard-card-heading"><span class="dashboard-icon"><i class="bi bi-graph-up-arrow"></i></span> Next semester</div>
+          {% if prediction %}<span class="badge bg-primary-subtle text-primary">{{ prediction.trend_label }}</span>{% endif %}
+        </div>
+        {% if prediction %}
+          <div class="dashboard-score mb-1">{{ prediction.predicted_score }} <span class="fs-6 text-muted">{{ prediction.score_unit }}</span></div>
+          <p class="text-muted small mb-3">Predicted result &middot; {{ prediction.target_term_name }}</p>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-muted small">Likely range</span><strong>{{ prediction.confidence_lower }}&ndash;{{ prediction.confidence_upper }} {{ prediction.score_unit }}</strong>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-muted small">Academic standing</span><span class="badge {{ prediction.risk_level|lower|replace(' ', '-') }}">{{ prediction.risk_level }}</span>
+          </div>
+          <a href="{{ url_for('prediction_result') }}" class="btn btn-primary-gradient w-100"><i class="bi bi-arrow-right me-1"></i> Explore your results</a>
+        {% else %}
+          <p class="text-muted small mb-3">Your prediction will appear here after you submit your semester marks.</p>
+          <a href="{{ url_for('entry') }}" class="btn btn-outline-primary w-100"><i class="bi bi-calculator me-1"></i> Create a prediction</a>
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="col-lg-4">
+      <section class="dashboard-card">
+        <div class="dashboard-card-heading mb-3"><span class="dashboard-icon"><i class="bi bi-lightning-charge"></i></span> Quick links</div>
+        <div class="d-grid gap-2">
+          {% if prediction %}<a href="{{ url_for('academic_report_pdf', pred_id=prediction.id) }}" class="dashboard-action"><i class="bi bi-file-earmark-pdf text-danger"></i><span>Download academic report</span><i class="bi bi-arrow-up-right ms-auto"></i></a>{% endif %}
+          <a href="{{ url_for('history') }}" class="dashboard-action"><i class="bi bi-clock-history text-primary"></i><span>Prediction history</span><i class="bi bi-arrow-up-right ms-auto"></i></a>
+          <a href="{{ url_for('profile') }}" class="dashboard-action"><i class="bi bi-person-gear text-secondary"></i><span>Account settings</span><i class="bi bi-arrow-up-right ms-auto"></i></a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  {% if prediction and prediction.get_recommendations() %}
+    {% set next_tip = prediction.get_recommendations()[0] %}
+    <section class="dashboard-advice">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+          <span class="dashboard-label d-inline-block mb-2">A GOOD NEXT STEP</span>
+          <h2 class="h5 fw-bold mb-1">{{ next_tip.title }}</h2>
+          <p class="text-muted mb-2">{{ next_tip.action or next_tip.description }}</p>
+          {% if next_tip.timeframe or next_tip.kpi %}<div class="small text-muted">{% if next_tip.timeframe %}<span><i class="bi bi-clock me-1"></i>{{ next_tip.timeframe }}</span>{% endif %}{% if next_tip.kpi %}<span class="ms-2"><i class="bi bi-bullseye me-1"></i>{{ next_tip.kpi }}</span>{% endif %}</div>{% endif %}
+        </div>
+        <span class="badge bg-primary-subtle text-primary">{{ next_tip.priority }} priority</span>
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

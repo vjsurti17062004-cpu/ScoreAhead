@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Create Student Account — ScoreAhead{% endblock %}
+{% block extra_head %}<link href="{{ url_for('static', filename='css/auth.css') }}?v=1" rel="stylesheet">{% endblock %}
+
+{% block content %}
+<section class="auth-shell container">
+  <div class="auth-layout auth-register">
+    <aside class="auth-aside">
+      <a class="auth-wordmark" href="{{ url_for('home') }}"><span class="auth-mark"><i class="bi bi-mortarboard-fill"></i></span><span>ScoreAhead<small>STUDENT SUCCESS, IN FOCUS</small></span></a>
+      <div class="auth-aside-copy">
+        <span class="auth-eyebrow"><i class="bi bi-stars"></i> START WITH A CLEAR PICTURE</span>
+        <h1>Your goals.<br>Your progress.<br><em>One place.</em></h1>
+        <p>Create your account to keep academic records organized and get helpful insight into your performance.</p>
+      </div>
+      <div class="auth-benefits">
+        <div><span><i class="bi bi-graph-up-arrow"></i></span><p><strong>Track progress</strong><small>Keep semester performance in view</small></p></div>
+        <div><span><i class="bi bi-lightbulb"></i></span><p><strong>Plan with insight</strong><small>Explore predictions and useful trends</small></p></div>
+      </div>
+      <div class="auth-aside-foot"><i class="bi bi-building"></i><span>Lokmanya Institute of Management &amp; Computer Applications<small>GTU Institution Code 581</small></span></div>
+      <div class="auth-orbit auth-orbit-one"></div><div class="auth-orbit auth-orbit-two"></div>
+    </aside>
+
+    <div class="auth-main">
+      <div class="auth-form-wrap auth-register-wrap">
+        <div class="auth-mobile-brand"><span class="auth-mark"><i class="bi bi-mortarboard-fill"></i></span> ScoreAhead</div>
+        <span class="auth-eyebrow auth-eyebrow-light">GET STARTED</span>
+        <h2 data-i18n="reg_title">Create your account</h2>
+        <p class="auth-lede" data-i18n="reg_sub">A few details to set up your student profile.</p>
+
+        <form method="POST" action="{{ url_for('register') }}" class="auth-form">
+          <div class="auth-field">
+            <label for="full_name" class="form-label-modern" data-i18n="reg_full_name">Full name</label>
+            <div class="auth-input-wrap"><i class="bi bi-person"></i><input type="text" id="full_name" name="full_name" class="form-control form-control-modern" placeholder="e.g. Rahul Sharma" autocomplete="name" required></div>
+          </div>
+          <div class="auth-field">
+            <label for="enrollment_no" class="form-label-modern" data-i18n="reg_enrollment">Enrollment number / roll number</label>
+            <div class="auth-input-wrap"><i class="bi bi-card-text"></i><input type="text" id="enrollment_no" name="enrollment_no" class="form-control form-control-modern" placeholder="Enter your enrollment number" autocomplete="username" required></div>
+          </div>
+          <div class="auth-field">
+            <label for="education_level" class="form-label-modern" data-i18n="reg_edu_level">Education level</label>
+            <div class="auth-input-wrap auth-select-wrap"><i class="bi bi-mortarboard"></i><select id="education_level" name="education_level" class="form-select form-select-modern" required>
+              <option value="school">School Education (6th - 12th Standard)</option>
+              <option value="diploma">Polytechnic &amp; Diploma Education</option>
+              <option value="college_ug" selected>College Undergraduate</option>
+              <option value="college_pg">College Postgraduate</option>
+            </select></div>
+          </div>
+          <div class="auth-field">
+            <label for="university" class="form-label-modern" data-i18n="reg_univ">University / board affiliation</label>
+            <div class="auth-input-wrap auth-select-wrap"><i class="bi bi-bank"></i><select id="university" name="university" class="form-select form-select-modern" required>
+              {% for u in universities %}<option value="{{ u.id }}" {% if u.id == 'gtu' %}selected{% endif %}>{{ u.name }}</option>{% endfor %}
+            </select></div>
+          </div>
+          <div class="auth-password-grid">
+            <div class="auth-field"><label for="register_password" class="form-label-modern" data-i18n="reg_pwd">Password</label><div class="auth-input-wrap"><i class="bi bi-lock"></i><input type="password" id="register_password" name="password" class="form-control form-control-modern" placeholder="Create password" autocomplete="new-password" required><button class="auth-password-toggle" type="button" aria-label="Show password" data-password-toggle="register_password"><i class="bi bi-eye"></i></button></div></div>
+            <div class="auth-field"><label for="confirm_password" class="form-label-modern" data-i18n="reg_confirm_pwd">Confirm password</label><div class="auth-input-wrap"><i class="bi bi-lock-fill"></i><input type="password" id="confirm_password" name="confirm_password" class="form-control form-control-modern" placeholder="Repeat password" autocomplete="new-password" required><button class="auth-password-toggle" type="button" aria-label="Show password" data-password-toggle="confirm_password"><i class="bi bi-eye"></i></button></div></div>
+          </div>
+          <button type="submit" class="btn btn-primary-gradient auth-submit"><span data-i18n="reg_btn">Create student account</span><i class="bi bi-arrow-right"></i></button>
+        </form>
+        <p class="auth-switch"><span data-i18n="reg_already">Already have an account?</span> <a href="{{ url_for('login') }}" data-i18n="reg_signin">Sign in</a></p>
+      </div>
+      <div class="auth-main-foot">© ScoreAhead <span>•</span> Student SPI &amp; Analytics Portal</div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block extra_scripts %}<script src="{{ url_for('static', filename='js/auth.js') }}?v=1"></script>{% endblock %}

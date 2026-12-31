@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Faculty Dashboard — ScoreAhead Academic Portal{% endblock %}
+
+{% block extra_head %}
+<style>
+  .faculty-dashboard { max-width:1240px; }
+  .faculty-hero { display:flex; justify-content:space-between; align-items:center; gap:1.5rem; padding:1.6rem 1.8rem; border:1px solid #e0e8f3; border-radius:20px; background:linear-gradient(120deg,#fff,#f1f6ff); box-shadow:0 9px 28px rgba(18,44,91,.055); }
+  .faculty-eyebrow { display:inline-flex; align-items:center; gap:.4rem; padding:.34rem .65rem; border-radius:999px; color:#315fbd; background:#eaf1ff; font-size:.7rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+  .faculty-hero h1 { color:#14294e; font-size:clamp(1.55rem,3vw,2.15rem); font-weight:800; letter-spacing:-.045em; margin:.55rem 0 .2rem; }
+  .faculty-hero p { color:#68778d; margin:0; font-size:.9rem; }
+  .faculty-actions { display:flex; flex-wrap:wrap; gap:.55rem; }
+  .faculty-metric { height:100%; padding:1rem 1.1rem; border:1px solid #e5eaf2; border-radius:15px; background:white; box-shadow:0 5px 18px rgba(15,35,70,.035); }
+  .faculty-metric-top { display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
+  .faculty-metric-icon { width:36px; height:36px; display:grid; place-items:center; border-radius:11px; background:#edf3ff; color:#315fce; }
+  .faculty-metric-label { color:#718096; font-size:.72rem; font-weight:750; letter-spacing:.045em; text-transform:uppercase; }
+  .faculty-metric-value { color:#14294e; font-size:1.85rem; font-weight:800; letter-spacing:-.05em; line-height:1.15; margin:.75rem 0 .2rem; }
+  .faculty-panel { height:100%; padding:1.25rem; border:1px solid #e4eaf2; border-radius:17px; background:#fff; box-shadow:0 6px 22px rgba(15,35,70,.035); }
+  .faculty-panel-title { color:#1a2e50; font-size:1rem; font-weight:800; letter-spacing:-.02em; }
+  .faculty-cohort { display:flex; align-items:center; justify-content:space-between; gap:.8rem; padding:.85rem .2rem; border-bottom:1px solid #eef1f5; text-decoration:none; color:inherit; }
+  .faculty-cohort:last-child { border-bottom:0; }
+  .faculty-cohort:hover .faculty-cohort-name { color:#2858b4; }
+  .faculty-cohort-name { color:#263a59; font-size:.82rem; font-weight:700; }
+  .faculty-cohort-count { color:#1d3e79; background:#edf3ff; border-radius:10px; padding:.35rem .55rem; font-size:.78rem; font-weight:800; white-space:nowrap; }
+  .faculty-model-table { font-size:.8rem; }
+  .faculty-model-table td,.faculty-model-table th { padding:.7rem .55rem; }
+  .faculty-feature { margin:.85rem 0; }
+  .faculty-feature-line { display:flex; justify-content:space-between; gap:.8rem; margin-bottom:.35rem; font-size:.8rem; }
+  .faculty-feature-line strong { color:#2b3d59; }
+  .faculty-feature-track { height:7px; border-radius:999px; background:#eef2f8; overflow:hidden; }
+  .faculty-feature-fill { height:100%; border-radius:inherit; background:linear-gradient(90deg,#4d7de0,#37a5d3); }
+  @media(max-width:767.98px) { .faculty-hero { align-items:flex-start; flex-direction:column; padding:1.2rem; } .faculty-actions { width:100%; } .faculty-actions .btn { flex:1; } }
+  .faculty-hero { position:relative; overflow:hidden; align-items:center; padding:1.9rem 2rem; border-color:#1b3d76; border-radius:23px; color:#fff; background:radial-gradient(ellipse at 88% 0%,rgba(74,145,238,.3),transparent 36%),linear-gradient(122deg,#0d2043,#153b75); box-shadow:0 18px 42px rgba(20,49,107,.17); }
+  .faculty-hero::after { content:""; position:absolute; right:25%; bottom:-210px; width:330px; height:330px; border:1px solid rgba(186,212,255,.16); border-radius:50%; box-shadow:0 0 0 38px rgba(186,212,255,.035); pointer-events:none; }
+  .faculty-hero > * { position:relative; z-index:1; }
+  .faculty-hero h1 { color:#fff; }
+  .faculty-hero p { color:#c2d2eb; }
+  .faculty-eyebrow { color:#d9e7ff; border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.1); }
+  .faculty-actions .btn { min-height:42px; border-radius:11px; font-weight:700; }
+  .faculty-actions .btn-light { color:#1b3d75; }
+  .faculty-dashboard > .d-flex h2 { color:#213555 !important; letter-spacing:-.02em; }
+  .faculty-metric { position:relative; overflow:hidden; padding:1.15rem 1.2rem; border-color:#e2e8f1; border-radius:17px; box-shadow:0 8px 24px rgba(15,35,70,.045); transition:transform .18s ease,box-shadow .18s ease; }
+  .faculty-metric:hover { transform:translateY(-3px); box-shadow:0 14px 30px rgba(15,35,70,.085); }
+  .faculty-metric::before { content:""; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,#477be0,#8ac4f8); }
+  .faculty-dashboard .row.mb-4 > [class*="col-"]:nth-child(2) .faculty-metric::before { background:linear-gradient(90deg,#e05652,#f5a078); }
+  .faculty-dashboard .row.mb-4 > [class*="col-"]:nth-child(3) .faculty-metric::before { background:linear-gradient(90deg,#2b9a67,#70c795); }
+  .faculty-dashboard .row.mb-4 > [class*="col-"]:nth-child(4) .faculty-metric::before { background:linear-gradient(90deg,#d79734,#f0cc72); }
+  .faculty-metric-icon { width:40px; height:40px; border-radius:13px; font-size:1.05rem; }
+  .faculty-metric-value { margin:.8rem 0 .25rem; font-size:2rem; }
+  .faculty-panel { padding:1.4rem; border-color:#e2e8f1; border-radius:19px; box-shadow:0 8px 26px rgba(15,35,70,.045); }
+  .faculty-panel-title { font-size:1.04rem; }
+  .faculty-cohort { padding:.95rem .55rem; border-radius:11px; transition:background .15s ease,padding .15s ease; }
+  .faculty-cohort:hover { padding-right:.75rem; padding-left:.75rem; background:#f7f9fd; }
+  .faculty-cohort-count { min-width:42px; text-align:center; }
+  .faculty-model-table { margin-bottom:0; }
+  .faculty-model-table thead th { border-bottom-color:#e5eaf2; color:#7a8799; font-size:.68rem; letter-spacing:.055em; text-transform:uppercase; }
+  .faculty-model-table tbody td { border-color:#eef1f5; color:#52627a; }
+  .faculty-model-table tbody tr:last-child td { border-bottom:0; }
+  .faculty-model-table tbody td:first-child { color:#283c5d; }
+  .faculty-model-table .badge { border-radius:999px; font-size:.63rem; vertical-align:middle; }
+  .faculty-feature { margin:.35rem 0 .7rem; padding:.75rem .85rem; border:1px solid #edf0f5; border-radius:13px; background:#fcfdff; }
+  .faculty-feature-line { font-size:.78rem; }
+  .faculty-feature-track { height:8px; background:#edf2f8; }
+  .faculty-feature-fill { background:linear-gradient(90deg,#386bc9,#53b4d0); }
+  @media(max-width:767.98px) { .faculty-hero { align-items:flex-start; flex-direction:column; padding:1.25rem; border-radius:18px; } .faculty-actions { width:100%; } .faculty-actions .btn { flex:1; } .faculty-metric { padding:1rem; } .faculty-panel { padding:1.1rem; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container faculty-dashboard py-4">
+  <section class="faculty-hero mb-4">
+    <div>
+      <span class="faculty-eyebrow"><i class="bi bi-shield-check"></i> Faculty workspace</span>
+      <h1>Student performance overview</h1>
+      <p>Monitor student cohorts, identify high-risk learners, and review prediction model quality.</p>
+    </div>
+    <div class="faculty-actions">
+      <a href="{{ url_for('admin_students') }}" class="btn btn-light border"><i class="bi bi-people me-1"></i> Browse students</a>
+      <a href="{{ url_for('admin_training') }}" class="btn btn-primary-gradient"><i class="bi bi-cpu me-1"></i> Model performance</a>
+    </div>
+  </section>
+
+  <div class="d-flex align-items-center justify-content-between mb-2">
+    <h2 class="h6 fw-bold text-dark mb-0">At a glance</h2>
+    <span class="small text-muted">Current registered cohort</span>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><article class="faculty-metric"><div class="faculty-metric-top"><span class="faculty-metric-label">Students</span><span class="faculty-metric-icon"><i class="bi bi-people"></i></span></div><div class="faculty-metric-value">{{ total_students }}</div><span class="small text-muted">Across all education levels</span></article></div>
+    <div class="col-6 col-xl-3"><article class="faculty-metric"><div class="faculty-metric-top"><span class="faculty-metric-label">High risk</span><span class="faculty-metric-icon" style="background:#fff0ef;color:#ca4a45"><i class="bi bi-exclamation-triangle"></i></span></div><div class="faculty-metric-value" style="color:#b8423e">{{ high_risk_count }}</div><a href="{{ url_for('admin_students', risk='high') }}" class="small link-danger text-decoration-none">Review students <i class="bi bi-arrow-right"></i></a></article></div>
+    <div class="col-6 col-xl-3"><article class="faculty-metric"><div class="faculty-metric-top"><span class="faculty-metric-label">Model R<sup>2</sup></span><span class="faculty-metric-icon" style="background:#eaf8f0;color:#218354"><i class="bi bi-bullseye"></i></span></div><div class="faculty-metric-value" style="color:#218354">{{ (metadata.r2_score * 100)|round(1) if metadata else '92.3' }}%</div><span class="small text-muted">{{ metadata.best_algorithm if metadata else 'Ensemble model' }}</span></article></div>
+    <div class="col-6 col-xl-3"><article class="faculty-metric"><div class="faculty-metric-top"><span class="faculty-metric-label">Mean error</span><span class="faculty-metric-icon" style="background:#fff5e7;color:#ad741d"><i class="bi bi-bounding-box"></i></span></div><div class="faculty-metric-value" style="color:#a36b17">&plusmn; {{ metadata.mae if metadata else '0.23' }}</div><span class="small text-muted">Average absolute prediction error</span></article></div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-lg-5">
+      <section class="faculty-panel">
+        <div class="d-flex align-items-start justify-content-between mb-2">
+          <div><h2 class="faculty-panel-title mb-1"><i class="bi bi-diagram-3 text-primary me-2"></i>Student cohorts</h2><p class="small text-muted mb-0">Select a level to see its student list.</p></div>
+        </div>
+        <a class="faculty-cohort" href="{{ url_for('admin_students', tier='school') }}"><span class="faculty-cohort-name">School education <span class="text-muted fw-normal">- grades 6-12</span></span><span class="faculty-cohort-count">{{ school_count }}</span></a>
+        <a class="faculty-cohort" href="{{ url_for('admin_students', tier='diploma') }}"><span class="faculty-cohort-name">Polytechnic / diploma</span><span class="faculty-cohort-count">{{ diploma_count }}</span></a>
+        <a class="faculty-cohort" href="{{ url_for('admin_students', tier='college_ug') }}"><span class="faculty-cohort-name">Undergraduate</span><span class="faculty-cohort-count">{{ college_ug_count }}</span></a>
+        <a class="faculty-cohort" href="{{ url_for('admin_students', tier='college_pg') }}"><span class="faculty-cohort-name">Postgraduate</span><span class="faculty-cohort-count">{{ college_pg_count }}</span></a>
+      </section>
+    </div>
+
+    <div class="col-lg-7">
+      <section class="faculty-panel">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+          <div><h2 class="faculty-panel-title mb-1"><i class="bi bi-award text-warning me-2"></i>Model comparison</h2><p class="small text-muted mb-0">Validation metrics for available prediction models.</p></div>
+          <a href="{{ url_for('admin_training') }}" class="btn btn-sm btn-outline-primary">View details <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+        <div class="table-responsive border-0">
+          <table class="table table-hover align-middle faculty-model-table">
+            <thead><tr><th>Model</th><th>R<sup>2</sup></th><th>MAE</th><th>RMSE</th></tr></thead>
+            <tbody>
+              {% for b in (metadata.benchmarks if metadata else []) %}
+                <tr>
+                  <td class="fw-semibold">{{ b.algorithm }}{% if metadata and b.algorithm == metadata.best_algorithm %}<span class="badge bg-primary-subtle text-primary ms-1">Active</span>{% endif %}</td>
+                  <td>{{ (b.r2 * 100)|round(1) }}%</td><td>{{ b.mae }}</td><td>{{ b.rmse }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="4" class="text-center text-muted py-4">No model benchmark data is available yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="faculty-panel">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div><h2 class="faculty-panel-title mb-1"><i class="bi bi-stars text-primary me-2"></i>Factors linked to student outcomes</h2><p class="small text-muted mb-0">Top signals used by the current model.</p></div>
+      <a href="{{ url_for('admin_factors') }}" class="btn btn-sm btn-light border">Full factor analysis <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-3">
+      {% for feat in (metadata.feature_importances[:6] if metadata else []) %}
+        <div class="col-md-6 col-xl-4"><div class="faculty-feature"><div class="faculty-feature-line"><strong>{{ feat.feature|replace('_', ' ')|title }}</strong><span class="text-muted">{{ feat.percentage }}%</span></div><div class="faculty-feature-track"><div class="faculty-feature-fill" style="width:{{ feat.percentage }}%"></div></div></div></div>
+      {% else %}
+        <div class="col-12"><p class="small text-muted mb-0">Feature importance data is not available yet.</p></div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

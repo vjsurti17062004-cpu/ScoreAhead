@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}ScoreAhead — Your academic progress, made clear{% endblock %}
+
+{% block extra_head %}
+<style>
+  .home-page { max-width:1220px; }
+  .home-hero { position:relative; display:grid; grid-template-columns:minmax(0,1.08fr) minmax(370px,.92fr); align-items:center; gap:clamp(2rem,5vw,5rem); overflow:hidden; padding:clamp(2rem,5.4vw,5rem); border:1px solid #e4eaf2; border-radius:28px; background:linear-gradient(115deg,#fff 0%,#fff 58%,#f4f8ff 100%); box-shadow:0 20px 55px rgba(28,49,80,.07); }
+  .home-hero::before { content:""; position:absolute; width:410px; height:410px; right:-190px; top:-260px; border-radius:50%; background:radial-gradient(circle,rgba(118,168,245,.14),rgba(118,168,245,0) 68%); pointer-events:none; }
+  .home-hero-copy,.home-product-preview { position:relative; z-index:1; }
+  .home-eyebrow { display:inline-flex; align-items:center; gap:.5rem; padding:.45rem .75rem; border:1px solid #dce7f6; border-radius:999px; color:#365d99; background:#f4f8ff; font-size:.68rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+  .home-title { margin:1.25rem 0 1rem; color:#152844; font-size:clamp(2.65rem,5vw,4.55rem); font-weight:800; line-height:1.04; letter-spacing:-.065em; }
+  .home-title em { color:#3c70c5; font-style:normal; }
+  .home-copy { max-width:530px; margin:0; color:#5f6e83; font-size:1.02rem; line-height:1.8; }
+  .home-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; margin-top:1.5rem; }
+  .home-actions .btn { min-height:47px; display:inline-flex; align-items:center; justify-content:center; padding:.75rem 1.1rem; border-radius:11px; font-weight:700; }
+  .home-actions .btn-light { color:#29466e; background:#fff; }
+  .home-actions .btn-link { color:#607189!important; font-weight:650; }
+  .home-note { display:flex; align-items:flex-start; gap:.45rem; max-width:420px; margin:.9rem 0 0; color:#8490a1; font-size:.72rem; line-height:1.55; }
+  .home-note i { margin-top:.1rem; color:#418361!important; }
+  .home-institutions { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem; margin-top:.85rem; color:#728096; font-size:.7rem; }
+  .home-institutions .badge { padding:.4rem .55rem; border-color:#e3e9f2!important; border-radius:8px; color:#45628f!important; background:#fff!important; font-size:.65rem; font-weight:700; }
+
+  .home-product-preview { max-width:455px; width:100%; justify-self:center; padding:1.15rem; border:1px solid #e1e8f2; border-radius:19px; background:#fff; box-shadow:0 18px 45px rgba(34,59,97,.11); }
+  .preview-window-bar { display:flex; align-items:center; justify-content:space-between; padding:.15rem .1rem .9rem; border-bottom:1px solid #edf0f5; }
+  .preview-brand { display:flex; align-items:center; gap:.5rem; color:#253c5d; font-size:.76rem; font-weight:800; }
+  .preview-brand-icon { display:grid; place-items:center; width:27px; height:27px; border-radius:8px; color:#fff; background:#356bc2; }
+  .preview-status { display:inline-flex; align-items:center; gap:.35rem; color:#377452; font-size:.66rem; font-weight:700; }
+  .preview-status::before { content:""; width:6px; height:6px; border-radius:50%; background:#4dab78; }
+  .preview-main { padding:1rem .2rem .8rem; }
+  .preview-kicker { color:#7a8799; font-size:.62rem; font-weight:750; letter-spacing:.07em; text-transform:uppercase; }
+  .preview-score-row { display:flex; align-items:flex-end; justify-content:space-between; gap:.75rem; margin-top:.35rem; }
+  .preview-score { color:#19365f; font-size:2.8rem; line-height:1; font-weight:800; letter-spacing:-.065em; }
+  .preview-score small { margin-left:.15rem; color:#71809a; font-size:.78rem; font-weight:700; letter-spacing:0; }
+  .preview-range { color:#6d7c91; font-size:.65rem; text-align:right; }
+  .preview-range strong { display:block; margin-top:.15rem; color:#335b96; font-size:.77rem; }
+  .preview-chart-area { position:relative; height:115px; display:flex; align-items:flex-end; gap:13px; margin-top:1.1rem; padding:0 .55rem; border-bottom:1px solid #e8edf4; background:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,#f0f3f8 28px); }
+  .preview-chart-bar { flex:1; min-height:12px; border-radius:6px 6px 0 0; background:linear-gradient(180deg,#8db5ee,#4e7fc9); }
+  .preview-chart-bar:nth-child(1) { height:43%; opacity:.55; }
+  .preview-chart-bar:nth-child(2) { height:56%; opacity:.68; }
+  .preview-chart-bar:nth-child(3) { height:65%; opacity:.82; }
+  .preview-chart-bar:nth-child(4) { height:80%; }
+  .preview-axis { display:flex; justify-content:space-between; padding:.4rem .45rem 0; color:#8995a7; font-size:.61rem; }
+  .preview-footer { display:flex; justify-content:space-between; align-items:center; gap:.6rem; margin-top:1rem; padding:.7rem .75rem; border:1px solid #e7edf5; border-radius:11px; background:#f8faff; }
+  .preview-footer span { color:#708096; font-size:.68rem; }
+  .preview-footer strong { color:#315d48; font-size:.73rem; }
+  .preview-disclaimer { margin:.7rem .1rem 0; color:#96a0af; font-size:.6rem; text-align:center; }
+
+  .home-proof-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:1.15rem 0 0; padding:1rem .7rem; border:1px solid #e5eaf1; border-radius:16px; background:#fff; box-shadow:0 7px 22px rgba(28,49,80,.035); }
+  .home-proof-item { display:flex; align-items:center; justify-content:center; gap:.65rem; padding:.35rem .7rem; }
+  .home-proof-item + .home-proof-item { border-left:1px solid #e9edf3; }
+  .home-proof-icon { display:grid; place-items:center; width:36px; height:36px; flex-shrink:0; border-radius:11px; color:#3a6dbd; background:#f0f5fe; }
+  .home-proof-item strong,.home-proof-item small { display:block; }
+  .home-proof-item strong { color:#263c5b; font-size:.75rem; }
+  .home-proof-item small { margin-top:.12rem; color:#7e8b9d; font-size:.65rem; }
+
+  .home-section { margin-top:4.8rem; }
+  .home-section-heading { max-width:680px; margin:0 auto 1.8rem; text-align:center; }
+  .home-section-heading .home-eyebrow { margin-bottom:.8rem; }
+  .home-section-heading h2 { margin:0 0 .55rem; color:#172c49; font-size:clamp(1.8rem,3.2vw,2.45rem); font-weight:800; letter-spacing:-.05em; }
+  .home-section-heading p { margin:0; color:#718096; font-size:.9rem; line-height:1.7; }
+  .home-feature { height:100%; padding:1.45rem; border:1px solid #e5eaf1; border-radius:16px; background:#fff; transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease; }
+  .home-feature:hover { transform:translateY(-3px); border-color:#cbd9ef; box-shadow:0 12px 28px rgba(28,54,96,.075); }
+  .home-feature-icon { display:grid; place-items:center; width:43px; height:43px; margin-bottom:1.05rem; border:1px solid #e1eafb; border-radius:13px; color:#3868b4; background:#f1f6ff; font-size:1.08rem; }
+  .home-feature h3 { margin-bottom:.55rem; color:#223957; font-size:1rem; font-weight:750; letter-spacing:-.02em; }
+  .home-feature p { color:#718096; font-size:.79rem; line-height:1.7; }
+  .home-steps { counter-reset:home-step; }
+  .home-step { position:relative; height:100%; padding:1.35rem; border:1px solid #e5eaf1; border-radius:16px; background:#fff; }
+  .home-step-num { display:inline-flex; align-items:center; gap:.35rem; color:#3d6fbd; font-size:.68rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+  .home-step h3 { margin-top:.8rem!important; color:#223957; font-size:1rem; font-weight:750; }
+  .home-step p { color:#718096; font-size:.78rem; line-height:1.7; }
+  .home-bottom-cta { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; margin-top:4.8rem; padding:1.8rem 2rem; border:1px solid #dce6f4; border-radius:19px; background:linear-gradient(110deg,#f3f7fd,#fff); }
+  .home-bottom-cta h2 { margin:0 0 .3rem; color:#1b3151; font-size:1.3rem; font-weight:800; letter-spacing:-.035em; }
+  .home-bottom-cta p { margin:0; color:#77859a; font-size:.82rem; }
+  .home-bottom-cta .btn { min-height:44px; display:inline-flex; align-items:center; flex-shrink:0; padding:.65rem 1rem; border-radius:10px; font-weight:700; }
+  @media(max-width:991.98px) { .home-hero { grid-template-columns:1fr 1fr; gap:2rem; padding:2.3rem; } .home-title { font-size:clamp(2.45rem,5.6vw,3.55rem); } }
+  @media(max-width:767.98px) { .home-page { padding-top:1.25rem!important; } .home-hero { grid-template-columns:1fr; gap:1.6rem; padding:1.55rem; border-radius:21px; } .home-title { font-size:clamp(2.45rem,10vw,3.4rem); } .home-product-preview { max-width:520px; } .home-proof-strip { grid-template-columns:1fr; padding:.55rem .8rem; } .home-proof-item { justify-content:flex-start; padding:.65rem .35rem; } .home-proof-item + .home-proof-item { border-top:1px solid #e9edf3; border-left:0; } .home-section { margin-top:3.5rem; } .home-bottom-cta { align-items:flex-start; flex-direction:column; margin-top:3.5rem; padding:1.4rem; } }
+  @media(max-width:430px) { .home-hero { padding:1.2rem; } .home-actions { display:grid; } .home-actions .btn { width:100%; } .home-preview-score { font-size:2.45rem; } .preview-range { font-size:.59rem; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="container home-page py-4 py-lg-5">
+  <section class="home-hero" aria-labelledby="home-title">
+    <div class="home-hero-copy">
+      <span class="home-eyebrow"><i class="bi bi-mortarboard-fill"></i> Your academic progress, in focus</span>
+      <h1 id="home-title" class="home-title">Understand this semester.<br>Shape what comes <em>next.</em></h1>
+      <p class="home-copy">Keep your marks, study habits, and academic outlook together. See what is going well and choose a practical next step.</p>
+      <div class="home-actions">
+        {% if session.get('user_id') %}
+          <a href="{{ url_for('dashboard') }}" class="btn btn-primary-gradient"><i class="bi bi-grid-1x2 me-2"></i>Open my dashboard</a>
+          <a href="{{ url_for('entry') }}" class="btn btn-light border"><i class="bi bi-pencil-square me-2"></i>Enter semester marks</a>
+        {% else %}
+          <a href="{{ url_for('register') }}" class="btn btn-primary-gradient"><i class="bi bi-person-plus me-2"></i>Create student account</a>
+          <a href="{{ url_for('login') }}" class="btn btn-light border"><i class="bi bi-box-arrow-in-right me-2"></i>Student sign in</a>
+          <a href="{{ url_for('admin_login') }}" class="btn btn-link text-decoration-none">Faculty portal</a>
+        {% endif %}
+      </div>
+      <p class="home-note"><i class="bi bi-info-circle-fill"></i><span>Predictions are estimates to support planning, not official results.</span></p>
+      <div class="home-institutions"><span>For students studying with</span><span class="badge border">GTU</span><span class="badge border">Gujarat University</span></div>
+    </div>
+
+    <div class="home-product-preview" aria-label="Illustrative preview of a student performance dashboard">
+      <div class="preview-window-bar"><div class="preview-brand"><span class="preview-brand-icon"><i class="bi bi-mortarboard-fill"></i></span>ScoreAhead <span class="text-muted fw-normal">/ Student view</span></div><span class="preview-status">Example view</span></div>
+      <div class="preview-main">
+        <span class="preview-kicker">NEXT SEMESTER OUTLOOK</span>
+        <div class="preview-score-row"><div class="preview-score">8.65<small>SPI</small></div><div class="preview-range">Illustrative range<strong>8.3 – 8.9</strong></div></div>
+        <div class="preview-chart-area" aria-hidden="true"><span class="preview-chart-bar"></span><span class="preview-chart-bar"></span><span class="preview-chart-bar"></span><span class="preview-chart-bar"></span></div>
+        <div class="preview-axis"><span>Semester 1</span><span>Semester 4</span></div>
+        <div class="preview-footer"><span><i class="bi bi-calendar2-check me-1 text-primary"></i>Attendance snapshot</span><strong>92% · On track</strong></div>
+        <p class="preview-disclaimer mb-0">Illustrative sample values for display only</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-proof-strip" aria-label="What you can do with ScoreAhead">
+    <div class="home-proof-item"><span class="home-proof-icon"><i class="bi bi-journal-check"></i></span><span><strong>Keep semesters organized</strong><small>Marks, grades, and attendance in one place</small></span></div>
+    <div class="home-proof-item"><span class="home-proof-icon"><i class="bi bi-graph-up"></i></span><span><strong>Explore your outlook</strong><small>Review a predicted result and likely range</small></span></div>
+    <div class="home-proof-item"><span class="home-proof-icon"><i class="bi bi-lightbulb"></i></span><span><strong>Choose where to focus</strong><small>Use strengths and tips to plan ahead</small></span></div>
+  </section>
+
+  <section class="home-section" aria-labelledby="home-tools-title">
+    <div class="home-section-heading">
+      <span class="home-eyebrow">A clearer view of your academics</span>
+      <h2 id="home-tools-title">The tools to make sense of your results</h2>
+      <p>Bring your academic record into focus with a small set of practical tools for tracking, reflection, and planning.</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-4"><article class="home-feature"><div class="home-feature-icon"><i class="bi bi-calculator"></i></div><h3>Understand your semester score</h3><p class="mb-0">Review SPI, SGPA, or percentage results alongside subject grades, attendance, and backlog details.</p></article></div>
+      <div class="col-md-4"><article class="home-feature"><div class="home-feature-icon"><i class="bi bi-graph-up-arrow"></i></div><h3>Look ahead with context</h3><p class="mb-0">Explore an estimated next result and likely range based on the academic information you provide.</p></article></div>
+      <div class="col-md-4"><article class="home-feature"><div class="home-feature-icon"><i class="bi bi-file-earmark-text"></i></div><h3>Keep a clear record</h3><p class="mb-0">Review previous calculations and download a report for your own reference.</p></article></div>
+    </div>
+  </section>
+
+  <section class="home-section" aria-labelledby="home-steps-title">
+    <div class="home-section-heading">
+      <span class="home-eyebrow">Simple to get started</span>
+      <h2 id="home-steps-title">From marks to a plan in three steps</h2>
+      <p>Start with the information you already have, then use your results to decide what to work on next.</p>
+    </div>
+    <div class="row g-3 home-steps">
+      <div class="col-md-4"><article class="home-step"><span class="home-step-num">01 · Set up</span><h3>Choose your course</h3><p class="mb-0">Select your university, program, and semester to load the relevant entry form.</p></article></div>
+      <div class="col-md-4"><article class="home-step"><span class="home-step-num">02 · Add your record</span><h3>Enter marks and habits</h3><p class="mb-0">Add subject results, attendance, and optional study details to your record.</p></article></div>
+      <div class="col-md-4"><article class="home-step"><span class="home-step-num">03 · Review</span><h3>Explore your outlook</h3><p class="mb-0">See your estimate, review the factors, and save a report for later.</p></article></div>
+    </div>
+  </section>
+
+  <section class="home-bottom-cta">
+    <div><h2>Make your next step a little clearer.</h2><p>Start with your latest semester marks and build your academic record.</p></div>
+    {% if session.get('user_id') %}
+      <a href="{{ url_for('entry') }}" class="btn btn-primary-gradient"><i class="bi bi-arrow-right me-1"></i>Enter marks</a>
+    {% else %}
+      <a href="{{ url_for('register') }}" class="btn btn-primary-gradient"><i class="bi bi-arrow-right me-1"></i>Create your account</a>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Official Academic Audit Report — ScoreAhead — {{ user.enrollment_no }}</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/modern_theme.css') }}?v=11.0" rel="stylesheet">
+
+  <style>
+    body { color: #17243a; background: radial-gradient(circle at 10% 0%, #eaf1ff 0, transparent 34%), #f4f7fc !important; }
+    .report-page { max-width: 1120px !important; }
+    .report-toolbar { padding: .35rem 0 .9rem; }
+    .report-toolbar .btn { min-height: 44px; border-radius: 12px; font-weight: 650; }
+    .report-masthead { position: relative; padding-bottom: 1.35rem; border-bottom: 1px solid #e7ecf4; }
+    .report-masthead::before { content: ""; position: absolute; left: 0; top: .1rem; bottom: 1.35rem; width: 4px; border-radius: 4px; background: linear-gradient(#2463df, #52a4ff); }
+    .report-masthead-main { padding-left: 1rem; }
+    .report-title { max-width: 740px; margin-top: .55rem; font-size: clamp(1.55rem, 3vw, 2.2rem); line-height: 1.15; letter-spacing: -.045em; }
+    .report-ref { color: #6b7890; font-size: .76rem; font-weight: 650; letter-spacing: .045em; }
+    .report-generated { padding: .8rem 1rem; border: 1px solid #e4eaf3; border-radius: 12px; background: #f8faff; }
+    .report-generated strong { display: block; margin-top: .2rem; font-size: .95rem; }
+    .report-identity { margin: 1.35rem 0 1.6rem; padding: .8rem; border: 1px solid #e4eaf3; border-radius: 16px; background: #f8faff; }
+    .report-identity-item { height: 100%; min-height: 84px; padding: .8rem .9rem; border: 1px solid #e8edf5; border-radius: 11px; background: #fff; }
+    .report-identity-item strong { display: block; margin-top: .15rem; overflow-wrap: anywhere; }
+    .report-identity-item .report-detail { display: block; margin-top: .15rem; color: #77839a; font-size: .75rem; }
+    .report-section-title { display: flex; align-items: center; gap: .65rem; margin: 1.65rem 0 .85rem; padding-bottom: .65rem; border-bottom: 1px solid #e6ebf3; color: #172b4d; font-size: 1.1rem; font-weight: 750; letter-spacing: -.02em; }
+    .report-section-number { display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 30px; border-radius: 9px; background: #edf3ff; color: #2d60c6; font-size: .78rem; }
+    .report-metric-card { height: 100%; min-height: 178px; padding: 1.25rem; border: 1px solid #e2e9f3; border-radius: 15px; background: linear-gradient(150deg, #fff 20%, #f7f9fd); box-shadow: 0 5px 16px rgba(25, 49, 86, .045); }
+    .report-metric-card.is-score { border-top: 3px solid #3975ed; }
+    .report-metric-label { color: #6d7b91; font-size: .76rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .report-score-value { margin: .55rem 0 .3rem; color: #2463df; font-size: clamp(2rem, 4vw, 2.65rem); line-height: 1; letter-spacing: -.05em; }
+    .report-metric-card .badge { white-space: normal; }
+    .report-section-panel { padding: 1rem; border: 1px solid #e4eaf3; border-radius: 14px; background: #fbfcff; }
+    .report-section-panel li { padding: .42rem 0; border-bottom: 1px solid #edf0f5; }
+    .report-section-panel li:last-child { border-bottom: 0; }
+    @media (max-width: 767.98px) { body { padding-top: .8rem !important; } .report-toolbar { align-items: stretch !important; } .report-toolbar > div { width: 100%; justify-content: space-between; } .report-title { max-width: none; } .report-generated { margin: .75rem 0 0 1rem; } .report-identity { padding: .55rem; } }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; font-size: 10.5pt; }
+      .container { max-width: 100% !important; padding: 0 !important; }
+      .report-card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+      .report-metric-card, .report-identity-item, .report-section-panel { break-inside: avoid; box-shadow: none !important; }
+    }
+    .report-card {
+      background: #ffffff;
+      border: 1px solid #dce4f0;
+      border-radius: 20px;
+      padding: clamp(1.25rem, 4vw, 3rem);
+      box-shadow: 0 18px 54px rgba(27, 48, 82, .09);
+    }
+  </style>
+</head>
+<body class="bg-light py-4">
+
+<div class="container report-page py-3 py-md-4">
+  <!-- Print Action Toolbar -->
+  <div class="d-flex justify-content-between align-items-center mb-3 no-print gap-2 flex-wrap report-toolbar">
+    <a href="{{ url_for('prediction_result') }}" class="btn btn-secondary-modern">
+      <i class="bi bi-arrow-left me-1"></i> Back to Prediction
+    </a>
+    <div class="d-flex align-items-center gap-2">
+      <!-- Tri-Lingual Language Switcher Pill -->
+      <div class="btn-group btn-group-sm shadow-sm rounded-pill p-0.5 bg-white border" role="group" aria-label="Language Switcher">
+        <button type="button" class="btn btn-sm lang-btn-option rounded-pill px-2.5 py-1" data-lang="en">English</button>
+        <button type="button" class="btn btn-sm lang-btn-option rounded-pill px-2.5 py-1" data-lang="gu">ગુજરાતી</button>
+        <button type="button" class="btn btn-sm lang-btn-option rounded-pill px-2.5 py-1" data-lang="hi">हिंदी</button>
+      </div>
+      <button onclick="window.print()" class="btn btn-primary-gradient">
+        <i class="bi bi-printer-fill me-1"></i> Print / Save as PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- Official Document Body -->
+  <div class="report-card shadow-sm">
+    <!-- Header -->
+    <div class="row align-items-center g-3 report-masthead">
+      <div class="col-lg-8">
+        <div class="d-flex align-items-center gap-2 mb-1 flex-wrap report-masthead-main">
+          <span class="badge bg-primary text-white fw-bold" data-i18n="rep_badge">ACADEMIC PERFORMANCE REPORT</span>
+          <span class="report-ref">REF: SA-{{ prediction.id }}-{{ user.enrollment_no }}</span>
+        </div>
+        <h1 class="fw-bold text-dark report-title report-masthead-main" data-i18n="rep_title">ScoreAhead: Semester Performance & SPI Prediction Report</h1>
+        <p class="text-muted small mb-0" data-i18n="rep_affil_footer">Lokmanya Institute of Management & Computer Applications (GTU Code: 581) • GTU Course Code: MC03094171 — Minor Project (MCA Sem-3)</p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <div class="report-generated">
+        <div class="text-muted small" data-i18n="rep_date_gen">Date Generated:</div>
+        <strong class="text-dark">{{ prediction.created_at.strftime('%d %B %Y, %I:%M %p') }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Credentials Block -->
+    <div class="row g-2 report-identity">
+      <div class="col-md-4 report-identity-item">
+        <span class="text-muted small d-block" data-i18n="rep_cand1">Student Full Name</span>
+        <strong class="text-dark fs-6">{{ user.full_name }}</strong>
+        <span class="d-block text-muted" style="font-size:0.75rem;"><span data-i18n="rep_cand2">Enrollment No</span>: <strong>{{ user.enrollment_no }}</strong></span>
+      </div>
+      <div class="col-md-4 report-identity-item">
+        <span class="text-muted small d-block" data-i18n="rep_uni">University &amp; Institute</span>
+        <strong class="text-dark fs-6">
+          {% if record.university == 'gu' %}Gujarat University (GU)
+          {% elif record.university == 'other' %}Autonomous Institution
+          {% else %}Gujarat Technological University (GTU){% endif %}
+        </strong>
+        <span class="d-block text-muted" style="font-size:0.75rem;">Lokmanya Institute (Code: 581)</span>
+      </div>
+      <div class="col-md-4 report-identity-item">
+        <span class="text-muted small d-block" data-i18n="rep_tier">Program &amp; Semester</span>
+        <strong class="text-dark fs-6">{{ record.course_name }}</strong>
+        <span class="d-block text-muted" style="font-size:0.75rem;">Target Term: <strong>{{ prediction.target_term_name }}</strong></span>
+      </div>
+      <div class="col-md-6 report-identity-item">
+        <span class="text-muted small d-block" data-i18n="rep_stream">Stream / Branch Specialization</span>
+        <strong class="text-dark fs-6">{{ record.stream_name or 'Computer Applications &amp; Software Engineering' }}</strong>
+      </div>
+      <div class="col-md-6 report-identity-item">
+        <span class="text-muted small d-block"><i class="bi bi-mortarboard text-primary me-1"></i> Academic Evaluation Standard</span>
+        <strong class="text-dark fs-6">GTU MC03094171 — Minor Project (MCA Sem-3)</strong>
+      </div>
+    </div>
+
+    <!-- Executive Predictive Output -->
+    <h2 class="report-section-title" data-i18n="rep_sec1_title"><span class="report-section-number">01</span>Predicted Academic Performance</h2>
+    {% if record and record.probable_current_score is not none %}
+    <div class="alert alert-info border-0 bg-info-subtle text-dark mb-3">
+      <strong><i class="bi bi-stars me-1"></i>Your probable/assumed marks for current Semester {{ record.probable_current_semester or '' }}:</strong>
+      {{ record.probable_current_score }} {{ prediction.score_unit if prediction else ('%' if record.scoring_system == 'percentage' else ('SGPA' if record.university == 'gu' else 'SPI')) }}
+      <span class="text-muted small ms-1">(self-entered expected value)</span>
+    </div>
+    {% endif %}
+    <div class="row g-3 mb-4 text-center">
+      <div class="col-md-4">
+        <div class="report-metric-card is-score">
+          <span class="report-metric-label d-block mb-1"><span data-i18n="rep_expected">Expected</span> {{ prediction.target_term_name }}</span>
+          <div class="report-score-value fw-bold">{{ prediction.predicted_score }} <span class="fs-6 text-muted">{{ prediction.score_unit }}</span></div>
+          <span class="badge bg-light text-dark border mt-1"><span data-i18n="rep_range_label">Expected Range:</span> {{ prediction.confidence_lower }} – {{ prediction.confidence_upper }}</span>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="report-metric-card">
+          <span class="report-metric-label d-block mb-1" data-i18n="rep_perf_tier">Performance Classification</span>
+          <div class="h5 fw-bold text-dark mt-2 mb-1">{{ prediction.performance_tier }}</div>
+          <span class="small text-muted">{{ prediction.trend_label }} Trend</span>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="report-metric-card">
+          <span class="report-metric-label d-block mb-1" data-i18n="rep_standing">Academic Standing</span>
+          <div class="h5 fw-bold text-dark mt-2 mb-1">{{ prediction.risk_level }}</div>
+          <span class="small text-muted">Active Backlogs: {{ record.term1_backlogs + record.term2_backlogs }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Academic History Table -->
+    <h2 class="report-section-title" data-i18n="rep_sec2_title"><span class="report-section-number">02</span>Previous Semester Academic Record</h2>
+    <div class="table-responsive mb-4">
+    <table class="table table-sm table-bordered align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th data-i18n="rep_th_period">Evaluation Period</th>
+          <th data-i18n="rep_th_score">Score Obtained</th>
+          <th data-i18n="rep_th_att">Classroom Attendance</th>
+          <th data-i18n="rep_th_backlogs">Active Backlogs</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="fw-bold">{{ record.term1_name }}</td>
+          <td>{{ record.term1_score }} {{ prediction.score_unit }}</td>
+          <td>{{ record.term1_attendance }}%</td>
+          <td>{{ record.term1_backlogs }}</td>
+        </tr>
+        <tr>
+          <td class="fw-bold">{{ record.term2_name }}</td>
+          <td>{{ record.term2_score }} {{ prediction.score_unit }}</td>
+          <td>{{ record.term2_attendance }}%</td>
+          <td>{{ record.term2_backlogs }}</td>
+        </tr>
+        <tr class="table-light fw-bold">
+          <td data-i18n="rep_th_aggregate">Aggregated Profile</td>
+          <td>Mean: {{ ((record.term1_score + record.term2_score)/2)|round(2) }} {{ prediction.score_unit }}</td>
+          <td>Mean: {{ ((record.term1_attendance + record.term2_attendance)/2)|round(1) }}%</td>
+          <td>Total Backlogs: {{ record.term1_backlogs + record.term2_backlogs }}</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+
+    <!-- Subject Audit by Term -->
+    {% set rep_subs = record.get_subjects() if record else [] %}
+    {% if rep_subs %}
+      <h2 class="report-section-title" data-i18n="rep_sec3_title"><span class="report-section-number">03</span>Individual Subject Evaluation by Term</h2>
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-lg-6">
+          <div class="report-section-panel h-100">
+            <strong class="text-primary small d-block mb-1.5">{{ record.term1_name }} Subjects (Part 1)</strong>
+            <ul class="list-unstyled small mb-0">
+              {% for sub in rep_subs %}
+                {% if sub.term == 1 %}
+                  <li class="mb-1.5 d-flex justify-content-between align-items-center">
+                    <span class="text-truncate me-2" style="max-width: 200px;">{{ sub.name }}</span>
+                    <span class="small text-nowrap">
+                      <span class="badge bg-white text-dark border me-1" style="font-size: 0.72rem;">{{ sub.credits or 4 }}C</span>
+                      {% if sub.theory_grade or sub.grade %}<strong>Th: {{ sub.theory_grade or sub.grade }}</strong>{% endif %}
+                      {% if sub.practical_grade and sub.practical_grade != 'NA' %} • <span class="text-success fw-bold">Pr: {{ sub.practical_grade }}</span>{% endif %}
+                      {% if sub.marks is not none %} • <strong>{{ sub.marks }}%</strong>{% endif %}
+                      {% if sub.status == 'recheck_applied' %}
+                        <span class="badge bg-warning text-dark border ms-1" style="font-size: 0.68rem;">Recheck</span>
+                      {% elif sub.status == 'reassess_applied' %}
+                        <span class="badge bg-info text-white border ms-1" style="font-size: 0.68rem;">Reassess</span>
+                      {% elif sub.status == 'remedial_cleared' %}
+                        <span class="badge bg-success text-white border ms-1" style="font-size: 0.68rem;">Remedial Pass</span>
+                      {% elif sub.status == 'remedial_pending' %}
+                        <span class="badge bg-danger text-white border ms-1" style="font-size: 0.68rem;">Remedial Due</span>
+                      {% endif %}
+                    </span>
+                  </li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+        <div class="col-12 col-lg-6">
+          <div class="report-section-panel h-100">
+            <strong class="text-success small d-block mb-1.5">{{ record.term2_name }} Subjects (Part 2)</strong>
+            <ul class="list-unstyled small mb-0">
+              {% for sub in rep_subs %}
+                {% if sub.term == 2 or sub.term is not defined %}
+                  <li class="mb-1.5 d-flex justify-content-between align-items-center">
+                    <span class="text-truncate me-2" style="max-width: 200px;">{{ sub.name }}</span>
+                    <span class="small text-nowrap">
+                      <span class="badge bg-white text-dark border me-1" style="font-size: 0.72rem;">{{ sub.credits or 4 }}C</span>
+                      {% if sub.theory_grade or sub.grade %}<strong>Th: {{ sub.theory_grade or sub.grade }}</strong>{% endif %}
+                      {% if sub.practical_grade and sub.practical_grade != 'NA' %} • <span class="text-success fw-bold">Pr: {{ sub.practical_grade }}</span>{% endif %}
+                      {% if sub.marks is not none %} • <strong>{{ sub.marks }}%</strong>{% endif %}
+                      {% if sub.status == 'recheck_applied' %}
+                        <span class="badge bg-warning text-dark border ms-1" style="font-size: 0.68rem;">Recheck</span>
+                      {% elif sub.status == 'reassess_applied' %}
+                        <span class="badge bg-info text-white border ms-1" style="font-size: 0.68rem;">Reassess</span>
+                      {% elif sub.status == 'remedial_cleared' %}
+                        <span class="badge bg-success text-white border ms-1" style="font-size: 0.68rem;">Remedial Pass</span>
+                      {% elif sub.status == 'remedial_pending' %}
+                        <span class="badge bg-danger text-white border ms-1" style="font-size: 0.68rem;">Remedial Due</span>
+                      {% endif %}
+                    </span>
+                  </li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- 4. Special Circumstances & Additional Notes -->
+    <h2 class="report-section-title" data-i18n="rep_sec4_title"><span class="report-section-number">04</span>Special Circumstances & Additional Notes</h2>
+    {% set rep_tags = record.get_circumstance_tags() if record else [] %}
+    <div class="report-section-panel mb-4">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <span class="text-muted small fw-semibold d-block mb-1.5"><i class="bi bi-tags text-secondary me-1"></i> Recorded Semester Circumstances / Life Events:</span>
+          {% if rep_tags and rep_tags|length > 0 %}
+            <div class="d-flex flex-wrap gap-1.5">
+              {% for tag in rep_tags %}
+                <span class="badge bg-white text-dark border px-2.5 py-1 small">
+                  <i class="bi bi-check-circle text-primary me-1"></i> {{ tag }}
+                </span>
+              {% endfor %}
+            </div>
+          {% else %}
+            <span class="text-muted small fst-italic">Standard semester conditions (No external events reported).</span>
+          {% endif %}
+        </div>
+        <div class="col-md-6">
+          <span class="text-muted small fw-semibold d-block mb-1.5"><i class="bi bi-pencil-square text-primary me-1"></i> Student Remarks & Qualitative Context:</span>
+          {% if record and record.semester_comments %}
+            <div class="p-2 bg-white rounded border small text-dark fst-italic">
+              "{{ record.semester_comments }}"
+            </div>
+          {% else %}
+            <span class="text-muted small fst-italic">None entered by student.</span>
+          {% endif %}
+        </div>
+      </div>
+      {% if prediction.circumstance_summary %}
+        <div class="mt-2.5 pt-2 border-top small text-muted">
+          <i class="bi bi-info-circle text-primary me-1"></i> <strong>Model Adjustment Note:</strong> {{ prediction.circumstance_summary }}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Diagnostic Factors -->
+    <h2 class="report-section-title" data-i18n="rep_sec5_title"><span class="report-section-number">05</span>Strengths & Areas to Improve</h2>
+    <div class="row g-3 mb-4">
+      <div class="col-6">
+        <div class="p-3 border rounded-3 bg-light h-100">
+          <strong class="text-success small d-block mb-2"><i class="bi bi-check-circle-fill me-1"></i> <span data-i18n="rep_strengths">Key Strengths</span></strong>
+          <ul class="list-unstyled small mb-0">
+            {% for factor in positive_factors %}
+              <li class="mb-1.5">• <strong>{{ factor.title }}</strong>: {{ factor.detail }}</li>
+            {% else %}
+              <li class="text-muted">None noted.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="p-3 border rounded-3 bg-light h-100">
+          <strong class="text-warning text-dark small d-block mb-2"><i class="bi bi-exclamation-triangle-fill text-warning me-1"></i> <span data-i18n="rep_improvements">Areas Needing Attention</span></strong>
+          <ul class="list-unstyled small mb-0">
+            {% for factor in attention_factors %}
+              <li class="mb-1.5">• <strong>{{ factor.title }}</strong>: {{ factor.detail }}</li>
+            {% else %}
+              <li class="text-muted">No critical issues identified.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mentor Prescriptions -->
+    <h2 class="report-section-title" data-i18n="rep_sec6_title"><span class="report-section-number">06</span>Study Advice & Action Plan</h2>
+    <div class="mb-4">
+      {% for rec in recommendations %}
+        <div class="p-2.5 border rounded-2 mb-2 bg-white">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <strong class="text-dark small">[{{ rec.priority }} Priority] {{ rec.title }}</strong>
+            <span class="text-muted small">Timeline: {{ rec.timeframe }}</span>
+          </div>
+          <p class="text-muted small mb-1">{{ rec.action }}</p>
+          <div class="small text-dark"><strong>Target Goal:</strong> {{ rec.kpi }}</div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Official Validation Sign-off Block -->
+    <div class="border-top pt-4 mt-5">
+      <div class="row text-center g-2">
+        <div class="col-3">
+          <div style="height: 45px;"></div>
+          <div class="border-top border-dark pt-1 small fw-bold" data-i18n="rep_sig_cand1">Candidate 1 Signature</div>
+          <div class="text-muted small">Barot Abhishek Dhirajbhai<br><span style="font-size:0.75rem;">(255810694005)</span></div>
+        </div>
+        <div class="col-3">
+          <div style="height: 45px;"></div>
+          <div class="border-top border-dark pt-1 small fw-bold" data-i18n="rep_sig_cand2">Candidate 2 Signature</div>
+          <div class="text-muted small">Surti Vaishnavi Jayeshbhai<br><span style="font-size:0.75rem;">(255810694118)</span></div>
+        </div>
+        <div class="col-3">
+          <div style="height: 45px;"></div>
+          <div class="border-top border-dark pt-1 small fw-bold" data-i18n="rep_sig_guide">Project Guide</div>
+          <div class="text-muted small">Asst. Prof. Ambili Thirumeni<br><span style="font-size:0.75rem;">(Lokmanya MCA)</span></div>
+        </div>
+        <div class="col-3">
+          <div style="height: 45px;"></div>
+          <div class="border-top border-dark pt-1 small fw-bold" data-i18n="rep_sig_reviewer">Project Reviewer</div>
+          <div class="text-muted small">Prof. Shital Ma'am<br><span style="font-size:0.75rem;">(GTU Code: 581)</span></div>
+        </div>
+      </div>
+      <div class="text-center mt-3 pt-2 text-muted small border-top" data-i18n="rep_affil_footer">
+        <i class="bi bi-shield-check text-primary me-1"></i> Lokmanya Institute of Management and Computer Applications (GTU Code: 581) • MCA Minor Project Evaluation
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/i18n.js') }}?v=10.2"></script>
+</body>
+</html>

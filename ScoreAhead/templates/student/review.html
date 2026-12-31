@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}Review Academic Profile — ScoreAhead{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div class="card-modern shadow-sm p-4 p-md-5">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom flex-wrap gap-2">
+          <div>
+            <span class="badge bg-primary-subtle text-primary fw-bold mb-1" data-i18n="review_badge">Step 2 of 3: Check Your Details</span>
+            <h3 class="fw-bold mb-0" data-i18n="review_title">Check Your Marks & Details</h3>
+            <p class="text-muted small mb-0" data-i18n="review_sub">Please check your marks and information. If everything looks correct, click the calculate button below.</p>
+          </div>
+          <a href="{{ url_for('entry') }}" class="btn btn-sm btn-secondary-modern">
+            <i class="bi bi-pencil"></i> <span data-i18n="btn_edit_data">Edit Marks</span>
+          </a>
+        </div>
+
+        <!-- Academic Hierarchy Summary -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-3">
+            <div class="p-3 bg-light rounded-3 border">
+              <span class="text-muted small d-block" data-i18n="rev_uni">University / Affiliation</span>
+              <strong class="text-dark">
+                {% if record.university == 'gu' %}Gujarat University (GU)
+                {% elif record.university == 'other' %}Other / Autonomous
+                {% else %}Gujarat Technological University (GTU){% endif %}
+              </strong>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="p-3 bg-light rounded-3 border">
+              <span class="text-muted small d-block" data-i18n="rev_tier">Education Tier</span>
+              <strong class="text-dark">{{ record.education_level|replace('_', ' ')|title }}</strong>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="p-3 bg-light rounded-3 border">
+              <span class="text-muted small d-block" data-i18n="rev_degree">Degree / Course</span>
+              <strong class="text-dark">{{ record.course_name }}</strong>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="p-3 bg-light rounded-3 border">
+              <span class="text-muted small d-block" data-i18n="rev_stream">Stream</span>
+              <strong class="text-dark">{{ record.stream_name or 'General' }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Terms Comparison Table -->
+        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-bar-chart text-primary me-2"></i> <span data-i18n="rev_summary_title">Performance & Engagement Summary</span></h5>
+        <div class="table-responsive mb-4">
+          <table class="table table-bordered align-middle">
+            <thead class="table-light">
+              <tr>
+                <th data-i18n="rev_th_term">Term / Progression</th>
+                <th data-i18n="rev_th_score">Score Achieved</th>
+                <th data-i18n="rev_th_att">Attendance Rate</th>
+                <th data-i18n="rev_th_backlogs">Pending Backlogs</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="fw-bold">{{ record.term1_name }}</td>
+                <td><span class="badge bg-primary-subtle text-primary fs-6">{{ record.term1_score }} {{ '%' if record.scoring_system == 'percentage' else ('SGPA' if record.university == 'gu' else 'SPI') }}</span></td>
+                <td>{{ record.term1_attendance }}%</td>
+                <td>{{ record.term1_backlogs }}</td>
+              </tr>
+              <tr>
+                <td class="fw-bold">{{ record.term2_name }}</td>
+                <td><span class="badge bg-primary-subtle text-primary fs-6">{{ record.term2_score }} {{ '%' if record.scoring_system == 'percentage' else ('SGPA' if record.university == 'gu' else 'SPI') }}</span></td>
+                <td>{{ record.term2_attendance }}%</td>
+                <td>{{ record.term2_backlogs }}</td>
+              </tr>
+              <tr class="table-light fw-bold">
+                <td data-i18n="rev_cumulative">Cumulative Profile</td>
+                <td><span class="badge bg-success-subtle text-success fs-6">{{ record.calculate_cpi_or_mean() }} {{ '%' if record.scoring_system == 'percentage' else ('CGPA' if record.university == 'gu' else 'CPI') }}</span></td>
+                <td>{{ ((record.term1_attendance + record.term2_attendance)/2)|round(1) }}%</td>
+                <td>{{ record.term1_backlogs + record.term2_backlogs }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        {% if record.probable_current_score is not none %}
+        <div class="alert alert-info border-0 bg-info-subtle text-dark mb-4">
+          <div class="fw-bold mb-1"><i class="bi bi-stars me-1"></i> Your probable/assumed marks for current Semester {{ record.probable_current_semester or '' }}</div>
+          <div class="fs-5 fw-semibold">{{ record.probable_current_score }} {{ '%' if record.scoring_system == 'percentage' else ('SGPA' if record.university == 'gu' else 'SPI') }}</div>
+          <div class="small text-muted mt-1">This is the value you entered as your expected/assumed performance for the selected current semester.</div>
+        </div>
+        {% endif %}
+
+        <!-- Subjects Summary Divided by Term -->
+        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-book-half text-primary me-2"></i> <span data-i18n="rev_sub_title">Subject Performance Breakdown</span></h5>
+        <div class="row g-3 mb-4">
+          <!-- Previous Semester Subjects -->
+          <div class="col-md-6">
+            <div class="p-3 border rounded-3 bg-light h-100">
+              <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom">
+                <strong class="text-primary small" data-i18n="rev_t1_title">{{ record.term1_name }} Subjects</strong>
+                <span class="badge bg-primary" data-i18n="part1">Part 1</span>
+              </div>
+              <div class="d-flex flex-column gap-1.5">
+                {% set t1_count = namespace(value=0) %}
+                {% for sub in subjects %}
+                  {% if sub.term == 1 %}
+                    {% set t1_count.value = t1_count.value + 1 %}
+                    <div class="p-2 border rounded-2 d-flex justify-content-between align-items-center bg-white flex-wrap gap-1">
+                      <span class="small fw-semibold text-truncate" style="max-width: 200px;" title="{{ sub.name }}">{{ sub.name }}</span>
+                      <div class="d-flex align-items-center gap-1">
+                        <span class="badge bg-light text-dark border" style="font-size:0.75rem;">{{ sub.credits or 4 }}C</span>
+                        {% if sub.theory_grade or sub.grade %}
+                          <span class="badge bg-primary-subtle text-primary" style="font-size:0.75rem;">Th: {{ sub.theory_grade or sub.grade }}</span>
+                        {% endif %}
+                        {% if sub.practical_grade and sub.practical_grade != 'NA' %}
+                          <span class="badge bg-success-subtle text-success" style="font-size:0.75rem;">Pr: {{ sub.practical_grade }}</span>
+                        {% endif %}
+                        {% if sub.marks is not none %}
+                          <span class="badge bg-primary-subtle text-primary" style="font-size:0.75rem;">{{ sub.marks }}%</span>
+                        {% endif %}
+                        {% if sub.status == 'recheck_applied' %}
+                          <span class="badge bg-warning-subtle text-warning-emphasis border border-warning" style="font-size:0.7rem;">Recheck</span>
+                        {% elif sub.status == 'reassess_applied' %}
+                          <span class="badge bg-info-subtle text-info-emphasis border border-info" style="font-size:0.7rem;">Reassess</span>
+                        {% elif sub.status == 'remedial_cleared' %}
+                          <span class="badge bg-success-subtle text-success-emphasis border border-success" style="font-size:0.7rem;">Remedial Pass</span>
+                        {% elif sub.status == 'remedial_pending' %}
+                          <span class="badge bg-danger-subtle text-danger-emphasis border border-danger" style="font-size:0.7rem;">Remedial Due</span>
+                        {% endif %}
+                      </div>
+                    </div>
+                  {% endif %}
+                {% endfor %}
+                {% if t1_count.value == 0 %}
+                  <span class="text-muted small" data-i18n="rev_no_subs">No specific subjects entered.</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Current Completed Semester Subjects -->
+          <div class="col-md-6">
+            <div class="p-3 border rounded-3 bg-light h-100">
+              <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom">
+                <strong class="text-success small" data-i18n="rev_t2_title">{{ record.term2_name }} Subjects</strong>
+                <span class="badge bg-success" data-i18n="part2">Part 2</span>
+              </div>
+              <div class="d-flex flex-column gap-1.5">
+                {% set t2_count = namespace(value=0) %}
+                {% for sub in subjects %}
+                  {% if sub.term == 2 or sub.term is not defined %}
+                    {% set t2_count.value = t2_count.value + 1 %}
+                    <div class="p-2 border rounded-2 d-flex justify-content-between align-items-center bg-white flex-wrap gap-1">
+                      <span class="small fw-semibold text-truncate" style="max-width: 200px;" title="{{ sub.name }}">{{ sub.name }}</span>
+                      <div class="d-flex align-items-center gap-1">
+                        <span class="badge bg-light text-dark border" style="font-size:0.75rem;">{{ sub.credits or 4 }}C</span>
+                        {% if sub.theory_grade or sub.grade %}
+                          <span class="badge bg-primary-subtle text-primary" style="font-size:0.75rem;">Th: {{ sub.theory_grade or sub.grade }}</span>
+                        {% endif %}
+                        {% if sub.practical_grade and sub.practical_grade != 'NA' %}
+                          <span class="badge bg-success-subtle text-success" style="font-size:0.75rem;">Pr: {{ sub.practical_grade }}</span>
+                        {% endif %}
+                        {% if sub.marks is not none %}
+                          <span class="badge bg-primary-subtle text-primary" style="font-size:0.75rem;">{{ sub.marks }}%</span>
+                        {% endif %}
+                        {% if sub.status == 'recheck_applied' %}
+                          <span class="badge bg-warning-subtle text-warning-emphasis border border-warning" style="font-size:0.7rem;">Recheck</span>
+                        {% elif sub.status == 'reassess_applied' %}
+                          <span class="badge bg-info-subtle text-info-emphasis border border-info" style="font-size:0.7rem;">Reassess</span>
+                        {% elif sub.status == 'remedial_cleared' %}
+                          <span class="badge bg-success-subtle text-success-emphasis border border-success" style="font-size:0.7rem;">Remedial Pass</span>
+                        {% elif sub.status == 'remedial_pending' %}
+                          <span class="badge bg-danger-subtle text-danger-emphasis border border-danger" style="font-size:0.7rem;">Remedial Due</span>
+                        {% endif %}
+                      </div>
+                    </div>
+                  {% endif %}
+                {% endfor %}
+                {% if t2_count.value == 0 %}
+                  <span class="text-muted small" data-i18n="rev_no_subs">No specific subjects entered.</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 5: Special Notes & Life Events Review -->
+        <div class="mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold text-dark mb-0">
+              <i class="bi bi-chat-square-quote text-primary me-2"></i> <span data-i18n="sec5_title">5. Special Notes & Life Events</span>
+            </h5>
+            <a href="{{ url_for('entry') }}#tag_internship" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-pencil"></i> <span data-i18n="btn_edit_data">Edit</span>
+            </a>
+          </div>
+          <div class="p-3 border rounded-3 bg-light">
+            <div class="mb-2">
+              <span class="text-muted small fw-semibold d-block mb-2">
+                <i class="bi bi-tags me-1 text-secondary"></i> Selected Circumstance Tags:
+              </span>
+              {% if circumstance_tags and circumstance_tags|length > 0 %}
+                <div class="d-flex flex-wrap gap-2">
+                  {% for tag in circumstance_tags %}
+                    <span class="badge bg-white text-dark border px-3 py-1.5 fs-6">
+                      <i class="bi bi-check2-circle text-primary me-1"></i> {{ tag }}
+                    </span>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <span class="text-muted small fst-italic">None selected (Standard academic evaluation applied)</span>
+              {% endif %}
+            </div>
+
+            {% if record and record.semester_comments %}
+              <div class="mt-3 pt-2 border-top">
+                <span class="text-muted small fw-semibold d-block mb-1">
+                  <i class="bi bi-pencil-square me-1 text-primary"></i> Student Note / Remarks:
+                </span>
+                <p class="mb-0 text-dark small bg-white p-2.5 rounded border fst-italic">
+                  "{{ record.semester_comments }}"
+                </p>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Run Prediction CTA -->
+        <div class="card-modern bg-light border p-4 text-center">
+          <h5 class="fw-bold text-dark mb-2" data-i18n="rev_cta_title">Generate Semester Prediction &amp; Progress Report</h5>
+          <p class="text-muted small mb-3" data-i18n="rev_cta_desc">
+            Calculate your expected semester score, analyze performance trends, and generate your academic evaluation sheet.
+          </p>
+          <form method="POST" action="{{ url_for('run_prediction') }}">
+            <button type="submit" class="btn btn-primary-gradient btn-lg px-5 py-2.5 shadow-sm">
+              <i class="bi bi-calculator me-2"></i> <span data-i18n="btn_confirm_predict">Calculate Prediction &amp; View Report</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
